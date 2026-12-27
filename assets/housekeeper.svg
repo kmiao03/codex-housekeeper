@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Housekeeper Codex Plugin banner">
+  <rect x="1" y="1" width="1198" height="318" rx="16" fill="#FAF4E6" stroke="#E4D8C1" stroke-width="2"/>
+
+  <g id="typography">
+    <rect x="76" y="70" width="10" height="10" rx="2" fill="#E04F33"/>
+    <text x="96" y="80" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="16" font-weight="700" letter-spacing="3.2" fill="#1E7E7B">CODEX PLUGIN</text>
+    <text x="72" y="164" font-family="Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif" font-size="78" font-weight="700" letter-spacing="-1.8" fill="#1C232B">Housekeeper</text>
+    <rect x="81" y="209" width="284" height="46" rx="10" fill="#1C232B"/>
+    <rect x="76" y="204" width="284" height="46" rx="10" fill="#FFFDF7" stroke="#1C232B" stroke-width="2.5"/>
+    <text x="98" y="233" font-family="'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace" font-size="19" font-weight="600" fill="#1C232B"><tspan fill="#E04F33">$search</tspan><tspan dx="12">parser setup</tspan></text>
+  </g>
+
+  <g id="illustration">
+    <circle cx="868" cy="162" r="126" fill="#F1E5CC"/>
+
+    <polygon points="682,250 896,294 1044,222 890,214" fill="#DDD0B4"/>
+
+    <polygon points="810,104 1030,148 1030,216 810,172" fill="#124C4A" stroke="#1C232B" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="670,174 810,104 810,172 670,242" fill="#166260" stroke="#1C232B" stroke-width="3" stroke-linejoin="round"/>
+
+    <g id="card-1">
+      <path d="M 796,85 L 931,112 L 936,96 L 982,105 L 986,123 L 994,125 L 994,220 L 796,180 Z" fill="#EFE2C7" stroke="#1C232B" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+
+    <g id="card-2">
+      <path d="M 765,96 L 785,100 L 790,84 L 842,94 L 847,112 L 963,136 L 963,236 L 765,196 Z" fill="#CEEAE5" stroke="#1C232B" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+
+    <g id="card-hero">
+      <path d="M 746,85 L 752,65 L 818,78 L 824,101 Z" fill="#E04F33" stroke="#1C232B" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="734,83 932,123 932,248 734,208" fill="#FFFDF7" stroke="#1C232B" stroke-width="2.8" stroke-linejoin="round"/>
+      <path d="M 754,102 L 778,107 L 778,123 L 764,120 L 757,127 L 758,119 L 754,118 Z" fill="#1E7E7B" stroke="#1C232B" stroke-width="2" stroke-linejoin="round"/>
+      <line x1="790" y1="116" x2="910" y2="140" stroke="#E04F33" stroke-width="7" stroke-linecap="round"/>
+      <line x1="755" y1="140" x2="884" y2="166" stroke="#1C232B" stroke-width="4" stroke-linecap="round"/>
+      <line x1="755" y1="156" x2="844" y2="174" stroke="#9B9688" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <g id="card-4">
+      <path d="M 703,139 L 832,165 L 837,150 L 887,160 L 892,177 L 901,179 L 901,263 L 703,223 Z" fill="#FAF4E6" stroke="#1C232B" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+
+    <g id="drawer-exterior">
+      <polygon points="670,174 890,218 890,286 670,242" fill="#218C88" stroke="#1C232B" stroke-width="3" stroke-linejoin="round"/>
+      <polygon points="890,218 1030,148 1030,216 890,286" fill="#176A68" stroke="#1C232B" stroke-width="3" stroke-linejoin="round"/>
+      <line x1="912" y1="234" x2="1012" y2="184" stroke="#114C4A" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="734,199 826,217 826,240 734,222" fill="#FFFDF7" stroke="#1C232B" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="749" y1="211" x2="811" y2="223" stroke="#1C232B" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="757" y1="220" x2="799" y2="228" stroke="#E04F33" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 756,238 C 756,256 804,266 804,248" fill="none" stroke="#1C232B" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 756,238 C 756,256 804,266 804,248" fill="none" stroke="#F0C975" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="756" cy="238" r="3" fill="#1C232B"/>
+      <circle cx="804" cy="248" r="3" fill="#1C232B"/>
+    </g>
+
+    <g id="magnifying-glass">
+      <g transform="translate(950 144) rotate(42)" opacity="0.16">
+        <circle cx="0" cy="0" r="47" fill="none" stroke="#1C232B" stroke-width="10"/>
+        <rect x="49" y="-11" width="92" height="22" rx="11" fill="#1C232B"/>
+      </g>
+      <g transform="translate(944 134) rotate(42)">
+        <rect x="48" y="-9" width="18" height="18" rx="3" fill="#F0C975" stroke="#1C232B" stroke-width="3"/>
+        <rect x="64" y="-11" width="76" height="22" rx="11" fill="#E04F33" stroke="#1C232B" stroke-width="3"/>
+        <line x1="77" y1="-4" x2="127" y2="-4" stroke="#F6A28F" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="944" cy="134" r="46" fill="none" stroke="#1C232B" stroke-width="12"/>
+      <circle cx="944" cy="134" r="41" fill="#C9EBE6" fill-opacity="0.81" stroke="#FAF4E6" stroke-width="2"/>
+      <path d="M 918,122 A 29,29 0 0 1 940,105" fill="none" stroke="#FFFDF7" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="952" cy="107" r="3.2" fill="#FFFDF7"/>
+    </g>
+
+    <g id="sparkles">
+      <path d="M 0,-13 Q 0,0 13,0 Q 0,0 0,13 Q 0,0 -13,0 Q 0,0 0,-13 Z" transform="translate(690 66)" fill="#E04F33"/>
+      <path d="M 0,-13 Q 0,0 13,0 Q 0,0 0,13 Q 0,0 -13,0 Q 0,0 0,-13 Z" transform="translate(1056 72) scale(0.85)" fill="#1E7E7B"/>
+      <path d="M 0,-13 Q 0,0 13,0 Q 0,0 0,13 Q 0,0 -13,0 Q 0,0 0,-13 Z" transform="translate(636 224) scale(0.65)" fill="#1C232B"/>
+      <circle cx="716" cy="46" r="3.5" fill="#1E7E7B"/>
+      <circle cx="1084" cy="122" r="4" fill="#E04F33"/>
+    </g>
+  </g>
+</svg>
