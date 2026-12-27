@@ -294,6 +294,33 @@ os._exit(0 if plan.take_lock(handle) else 1)
         self.assertEqual(self.call("check")["action"], "skip")
         self.assertEqual(self.call("plan")["action"], "skip")
 
+    def test_pinned_protection_independent_of_unread_and_rechecked(self):
+        self.cfg = settings.config({"archive": {"protect_unread": False}})
+        self.assertTrue(self.cfg["archive"]["protect_pinned"])
+        for unread in (True, False):
+            self.assertEqual(self.scan(pinned=True, unread=unread)["reason"], "pinned chat protected")
+            self.assertEqual(self.scan(unread=unread)["action"], "archive")
+            self.assertEqual(self.scan("check", pinned=True, unread=unread)["action"], "skip")
+            self.assertEqual(self.scan("check", unread=unread)["action"], "skip")
+        for value in (0, 1, "false", None, []):
+            with self.assertRaisesRegex(ValueError, "protect_pinned"):
+                settings.config({"archive": {"protect_pinned": value}})
+
+    def test_pin_setting_only_applies_to_archiving_with_stable_pin_state(self):
+        self.cfg["archive"]["protect_pinned"] = False
+        for pinned in (None, 0, 1, "false"):
+            self.assertEqual(self.scan(pinned=pinned)["action"], "skip")
+        self.assertEqual(self.scan(pinned=True, unread=True)["action"], "skip")
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.scan("check", pinned=True)["action"], "skip")
+        with self.assertRaises(ValueError):
+            self.call("enroll", pinned=True)
+        self.call("enroll")
+        self.assertEqual(self.call("plan", pinned=True)["action"], "skip")
+        proposal = self.scan(pinned=True)
+        self.assertEqual(proposal["action"], "archive")
+        self.assertEqual(self.scan("check", pinned=True), proposal)
+
     def test_scan_lifecycle_without_enrollment(self):
         self.s.update(boundPR=None, prState="none", pullRequest=None)
         self.now = naming.timestamp(self.s["lastTurnAt"]) + timedelta(days=7)

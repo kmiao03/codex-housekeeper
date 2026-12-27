@@ -90,9 +90,12 @@ The archive timers accept whole hours or days such as `24h`, `7d`, `30d`, or `pr
 | Confirmed no PR | Wait 7 days after the last completed turn. |
 | Open, unverified, unrelated or closed without merge | Preserve. Never substitute the inactivity timer. |
 | Unread | Skip by default. Set `archive.protect_unread` to `false` to include unread chats. |
-| Pinned, busy, scheduled, pending follow-up, or at risk of losing worktrees or dependent chats | Skip archiving. Missing safety evidence also blocks archiving. |
+| Pinned | Skip by default. `archive.protect_pinned` controls this separately from unread protection. |
+| Busy, scheduled, pending follow-up, or at risk of losing worktrees or dependent chats | Skip archiving. Missing safety evidence also blocks archiving. |
 
 To include unread chats in one-time cleanup, daily scans and individual archive watches, ask `$tidy-chats` to turn off unread protection or merge `{"archive":{"protect_unread":false}}` into your private config. This can archive a reply before you see it. Housekeeper never marks a chat read. Unknown read state still blocks archiving. Set the option back to `true` to restore protection. If an older automation explicitly says to skip unread chats, ask Housekeeper to update its prompt to follow your config.
+
+To keep pinned chats while including unread ones, use `{"archive":{"protect_pinned":true,"protect_unread":false}}`. Only an explicit `false` for `protect_pinned` allows pinned chats to qualify for archiving. An unknown or changed pin state blocks the action. Housekeeper never unpins chats. Enrollment and renaming always require an unpinned chat.
 
 Timers establish eligibility. Changes happen only on invocation or at the next authorized scheduled check. Archive checks require the relevant desktop metadata and, for a PR, GitHub access. A host that cannot establish safety may keep skipping a chat.
 

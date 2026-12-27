@@ -89,6 +89,7 @@ def config(overrides=None):
     archive = defaults["archive"]
     for timer in ("merged", "inactive"):
         duration(archive[timer])
-    if type(archive["protect_unread"]) is not bool:
-        raise ValueError("archive.protect_unread must be a boolean")
+    for option in ("protect_unread", "protect_pinned"):
+        if type(archive[option]) is not bool:
+            raise ValueError(f"archive.{option} must be a boolean")
     return defaults

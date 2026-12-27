@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "housekeeper",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Set up daily cleanup for all Codex chats, search archived titles and optionally name tasks with DeepSeek."
 }

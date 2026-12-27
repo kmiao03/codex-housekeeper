@@ -43,7 +43,7 @@ Select `$tidy-chats` and ask for the offline demo to try naming without a key. C
 
 **Will it replace a title I wrote?** Cleanup never renames chats. To enable renaming, you first confirm the current automatic title for that chat. If it detects a manual edit later, it pauses management.
 
-**When does it archive a chat?** At the next scan after 7 days without activity for chats with no PR, or 24 hours after a verified pull request (PR) merge if work hasn't continued. Pinned, busy and scheduled chats stay put. Unread chats are protected by default. To include them, ask `$tidy-chats` to turn off unread protection. Housekeeper also skips chats when Codex can't verify safety, even if they're old. [All archive rules](docs/guide.md#configuration)
+**When does it archive a chat?** At the next scan after 7 days without activity for chats with no PR, or 24 hours after a verified pull request (PR) merge if work hasn't continued. Busy and scheduled chats stay put. Pinned and unread chats are protected by default. You can ask `$tidy-chats` to include unread chats while keeping pinned chats safe. Housekeeper also skips chats when Codex can't verify safety, even if they're old. [All archive rules](docs/guide.md#configuration)
 
 ## Development
 

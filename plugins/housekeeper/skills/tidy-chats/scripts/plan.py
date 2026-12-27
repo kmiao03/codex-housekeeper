@@ -35,8 +35,9 @@ def skip(reason):
     return {"action": "skip", "reason": reason}
 
 
-def eligible(s):
-    return (s.get("status") == "idle" and s.get("pinned") is False
+def eligible(s, *, protect_pinned=True):
+    pinned = s.get("pinned")
+    return (s.get("status") == "idle" and type(pinned) is bool and not (pinned and protect_pinned)
             and s.get("archived") is False and s.get("manual") is not True)
 
 
@@ -178,9 +179,12 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=N
         record.pop("pending", None)
         record["locked"] = True
         return skip("manual change detected, management paused")
-    if not eligible(s):
-        return skip("chat must be idle, unpinned and unarchived")
     operation = s.get("operation")
+    protect_pinned = operation != "archive" or cfg["archive"]["protect_pinned"]
+    if not eligible(s, protect_pinned=protect_pinned):
+        if s.get("pinned") is True and protect_pinned:
+            return skip("pinned chat protected")
+        return skip("chat must be idle and unarchived with known pin status")
     if operation not in ("rename", "archive"):
         raise ValueError("Specify operation rename or archive")
     if pending and now - timestamp(pending["created"]) > PROPOSAL_TTL and not confirming(pending, now):
@@ -196,6 +200,7 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=N
     if not last or last > now:
         return skip("missing or future conversation time")
     if recheck and (s["lastTurnAt"] != pending["lastTurnAt"] or
+                    s["pinned"] != pending.get("pinned") or
                     pending["policy"] != digest(json.dumps(cfg, sort_keys=True)) or
                     s.get("turnCount") != pending["turnCount"]):
         return skip("conversation or config changed")
@@ -227,7 +232,8 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=N
                 record.update(lastCount=s["turnCount"], lastCheck=now.isoformat())
             return proposal
     proposal["proposalId"] = secrets.token_hex(16)
-    record["pending"] = dict(proposal, created=now.isoformat(), lastTurnAt=s["lastTurnAt"], mergedAt=merged_at,
+    record["pending"] = dict(proposal, created=now.isoformat(), pinned=s["pinned"],
+                             lastTurnAt=s["lastTurnAt"], mergedAt=merged_at,
                              turnCount=s.get("turnCount"), policy=digest(json.dumps(cfg, sort_keys=True)))
     if scan_host:
         record["pending"]["scanHost"] = scan_host

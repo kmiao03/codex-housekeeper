@@ -17,6 +17,7 @@
   "archive": {
     "merged": "24h",
     "inactive": "7d",
-    "protect_unread": true
+    "protect_unread": true,
+    "protect_pinned": true
   }
 }
