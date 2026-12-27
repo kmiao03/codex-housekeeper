@@ -58,4 +58,4 @@ python -m unittest discover -s tests -v
 
 ## 许可证
 
-本项目暂未选择许可证。
+Housekeeper 采用 [MIT 许可证](LICENSE)。

@@ -58,4 +58,4 @@ To test local changes in a fresh Codex profile, use `codex plugin marketplace ad
 
 ## License
 
-No license has been selected yet.
+Housekeeper is licensed under the [MIT License](LICENSE).
