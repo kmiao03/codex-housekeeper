@@ -6,7 +6,7 @@
 
 In a new Codex desktop chat, select `$tidy-chats` and send “Enable daily auto-archive for all my Codex chats.” The default is 9 am local time. You can specify another time. Verify the local automation is active and keep its control chat available. Pause or delete the automation to stop future scans. The plugin has no background service. Runs depend on the Codex desktop scheduler and access to each host.
 
-Each run lists unarchived Codex chats again, including new ones. It skips the control chat and checks each candidate independently against the [archive rules](#configuration). An unloaded chat or incomplete evidence about schedules, managed worktrees or dependent chats can prevent an archive indefinitely. A missing title alone does not block cleanup of an unenrolled chat. Check the run summary for skipped chats. To run once without scheduling, ask for “one cleanup of my inactive chats.”
+Each run lists unarchived Codex chats again, including new ones. It skips the control chat and checks each candidate independently against the [archive rules](#configuration). An unloaded chat or incomplete evidence about schedules still blocks archiving. Since 0.7.0, unavailable worktree or subagent metadata alone no longer blocks cleanup by default. A missing title alone does not block cleanup of an unenrolled chat. Check the run summary for skipped chats. To run once without scheduling, ask for “one cleanup of my inactive chats.”
 
 Cleanup never enrolls chats, sends text to DeepSeek or changes titles. It respects existing manual locks and PR bindings. Naming remains a separate opt-in per chat.
 
@@ -91,7 +91,20 @@ The archive timers accept whole hours or days such as `24h`, `7d`, `30d`, or `pr
 | Open, unverified, unrelated or closed without merge | Preserve. Never substitute the inactivity timer. |
 | Unread | Skip by default. Set `archive.protect_unread` to `false` to include unread chats. |
 | Pinned | Skip by default. `archive.protect_pinned` controls this separately from unread protection. |
-| Busy, scheduled, pending follow-up, or at risk of losing worktrees or dependent chats | Skip archiving. Missing safety evidence also blocks archiving. |
+| Busy, scheduled or pending follow-up | Skip archiving. Missing evidence for these checks also blocks archiving. |
+| Managed worktree or spawned chats | Apply `archive.dependency_policy` to both checks at planning and again before archiving. |
+
+**Worktrees and subagent chats.** Codex can [remove an associated managed worktree after saving a snapshot](https://learn.chatgpt.com/docs/environments/git-worktrees) and [attempt to archive spawned descendants](https://learn.chatgpt.com/docs/app-server#archive-a-thread). The following policy controls how Housekeeper handles these two effects.
+
+| `archive.dependency_policy` | Known risk | Missing evidence | Both verified safe |
+| --- | --- | --- | --- |
+| `balanced` (default) | Skip | Continue | Continue |
+| `strict` | Skip | Skip | Continue |
+| `off` | Continue | Continue | Continue |
+
+If one check shows a risk and the other is unknown, use the known-risk column. Continue means all other checks must still pass. Time limits, PR verification, idle status, pins, unread preferences, schedules, follow-ups and title locks apply in all modes. Housekeeper uses the native archive action and never removes a worktree itself.
+
+For the pre-0.7.0 behavior, merge `{"archive":{"dependency_policy":"strict"}}` into your private config. Scheduled and one-time scans use the same setting. Update older schedule prompts that explicitly require complete dependency metadata. Changes between plan and check invalidate a proposal.
 
 To include unread chats in one-time cleanup, daily scans and individual archive watches, ask `$tidy-chats` to turn off unread protection or merge `{"archive":{"protect_unread":false}}` into your private config. This can archive a reply before you see it. Housekeeper never marks a chat read. Unknown read state still blocks archiving. Set the option back to `true` to restore protection. If an older automation explicitly says to skip unread chats, ask Housekeeper to update its prompt to follow your config.
 
@@ -126,6 +139,8 @@ The plugin keeps per-chat state under `managed/` in its private directory. Recor
 ## Planner and verification
 
 The [planner](../plugins/housekeeper/skills/tidy-chats/scripts/plan.py) takes one UTF-8 JSON snapshot on stdin. One-time and scheduled scans use `plan --scan` → `check --scan` → desktop archive → `confirm --scan` for each target. Each call requires `operation: archive`, `boundHostId` and `boundThreadId` from history, and matching `hostId` and `threadId` from the target. For unenrolled chats a temporary `.scan` proposal is removed on confirmation, failed safety check or the next visit after expiry. No naming permissions are created.
+
+Supply `worktreeSafe` and `childrenSafe` independently as true (verified safe), false (known risk) or null/omitted (unknown). Strict and balanced reject malformed values.
 
 For unenrolled chats, `--scan` treats an omitted, null, blank or ID-only `currentTitle` as untitled. The same host and thread must pass all checks, including an explicit archived state on readback. A title appearing, disappearing or changing during verification stops the run for that chat. Enrolled chats require a matching title throughout archive cleanup. This preserves the manual-edit check. Cleanup never generates a title, so an untitled archive has no keywords for `$search` to match.
 

@@ -204,7 +204,57 @@ os._exit(0 if plan.take_lock(handle) else 1)
         with self.assertRaises(ValueError):
             self.call("confirm", currentTitle=title)
 
+    def test_dependency_policy_matrix(self):
+        self.assertEqual(settings.config()["archive"]["dependency_policy"], "balanced")
+        for invalid in (None, False, 0, {}, [], "default", "OFF", "balanced "):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "dependency_policy"):
+                settings.config({"archive": {"dependency_policy": invalid}})
+        for mode in ("balanced", "strict", "off"):
+            opts = settings.config({"archive": {"dependency_policy": mode}})["archive"]
+            for tree in (True, False, None):
+                for children in (True, False, None):
+                    with self.subTest(mode=mode, tree=tree, children=children):
+                        snapshot = dict(self.s, worktreeSafe=tree, childrenSafe=children)
+                        reason = plan.archive_blocker(snapshot, plan.enroll(self.s), opts, self.now)
+                        allowed = (mode == "off" or (tree and children) or
+                                   (mode == "balanced" and False not in (tree, children)))
+                        self.assertEqual(reason is None, bool(allowed))
+
+    def test_balanced_scan_missing_fields_drift_and_recheck(self):
+        self.s.pop("worktreeSafe")
+        self.s.pop("childrenSafe")
+        for key in ("worktreeSafe", "childrenSafe"):
+            for unsafe in (False, "unknown", 0, 1, []):
+                self.assertEqual(self.scan(**{key: unsafe})["action"], "skip")
+            self.assertEqual(self.scan()["action"], "archive")
+            self.assertEqual(self.scan("check", **{key: False})["action"], "skip")
+            self.assertEqual(self.scan("check")["action"], "skip")
+        self.assertEqual(self.scan()["action"], "archive")
+        self.cfg["archive"]["dependency_policy"] = "off"
+        self.assertEqual(self.scan("check")["reason"], "conversation or config changed")
+        self.cfg["archive"]["dependency_policy"] = "strict"
+        self.assertEqual(self.scan()["action"], "skip")
+        self.cfg["archive"]["dependency_policy"] = "balanced"
+        proposal = self.scan()
+        self.assertEqual(self.scan("check"), proposal)
+        self.assertEqual(self.scan("confirm", archived=True)["action"], "confirmed")
+
+    def test_off_only_relaxes_dependency_checks(self):
+        self.cfg["archive"]["dependency_policy"] = "off"
+        self.s.update(worktreeSafe=False, childrenSafe=False)
+        for changes in (dict(pinned=True), dict(status="notLoaded"), dict(manual=True),
+                        dict(unread=True), dict(scheduled=None), dict(scheduled=True),
+                        dict(followUp=None), dict(followUp=True), dict(prState="unknown"),
+                        dict(lastTurnAt=self.now.isoformat()), dict(boundHostId="other")):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.scan(**changes)["action"], "skip")
+        self.s.update(boundPR=None, pullRequest=None, prState="none")
+        self.assertEqual(self.scan(lastTurnAt=self.now.isoformat())["action"], "skip")
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.scan("check", scheduled=True)["action"], "skip")
+
     def test_archive_guards_and_recheck(self):
+        self.cfg["archive"]["dependency_policy"] = "strict"
         self.call("enroll")
         self.s["operation"] = "archive"
         for field in ("unread", "scheduled", "worktreeSafe", "childrenSafe", "followUp",
@@ -372,7 +422,7 @@ os._exit(0 if plan.take_lock(handle) else 1)
     def test_untitled_scan_preserves_guards(self):
         self.s["currentTitle"] = None
         for changes in (dict(manual=True), dict(unread=True), dict(pinned=True), dict(scheduled=True),
-                        dict(worktreeSafe=None), dict(childrenSafe=None), dict(followUp=None),
+                        dict(worktreeSafe=False), dict(childrenSafe=False), dict(followUp=None),
                         dict(status="notLoaded"), dict(archived=True), dict(prState="open"),
                         dict(boundThreadId="wrong"), dict(boundHostId="wrong"),
                         dict(lastTurnAt=self.now.isoformat())):
@@ -405,6 +455,7 @@ os._exit(0 if plan.take_lock(handle) else 1)
             self.scan("confirm", currentTitle=None, archived=True)
 
     def test_scan_guards_and_expiry(self):
+        self.cfg["archive"]["dependency_policy"] = "strict"
         for field in ("status", "hostId", "boundHostId", "boundThreadId",
                       "unread", "scheduled", "worktreeSafe", "childrenSafe", "followUp",
                       "lastTurnAt", "prState", "pullRequest", "boundPR", "archived", "pinned"):

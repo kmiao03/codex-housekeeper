@@ -62,8 +62,14 @@ def archive_blocker(s, record, opts, now):
         return "unread chat protected"
     if s.get("scheduled") is not False:
         return "scheduled or schedule status unknown"
-    if s.get("worktreeSafe") is not True or s.get("childrenSafe") is not True:
-        return "worktree or dependents need review"
+    policy = opts["dependency_policy"]
+    if policy != "off":
+        for key in ("worktreeSafe", "childrenSafe"):
+            evidence = s.get(key)
+            if evidence is None and policy == "balanced":
+                continue
+            if evidence is not True:
+                return "worktree or dependents need review"
     if s.get("followUp") is not False:
         return "follow-up status unclear"
     last = timestamp(s.get("lastTurnAt"))

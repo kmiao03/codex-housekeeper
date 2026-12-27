@@ -87,6 +87,8 @@ def config(overrides=None):
     if opts["mode"] == "template" and "icon" in fields and not opts["icon"].strip():
         raise ValueError("The selected template requires a nonblank icon")
     archive = defaults["archive"]
+    if archive["dependency_policy"] not in ("strict", "balanced", "off"):
+        raise ValueError("archive.dependency_policy must be strict, balanced or off")
     for timer in ("merged", "inactive"):
         duration(archive[timer])
     for option in ("protect_unread", "protect_pinned"):
