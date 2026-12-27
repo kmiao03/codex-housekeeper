@@ -14,9 +14,11 @@ The default title combines a recognizable keyword with the task that distinguish
 
 ## Find an archived chat
 
-In a new Codex desktop chat, type **`/search`** and select **Search** from the [slash menu](https://learn.chatgpt.com/docs/app/slash-commands). Look for the hint **Search titles of archived chats**. Add a few title words such as `parser setup` and send. If you send the skill without keywords, it shows a usage hint.
+In a new Codex desktop chat, type **`$search`** and select **Search** with the hint **Search titles of archived chats**. Add a few title words such as `parser setup` and send. If you send the skill without keywords, it shows a usage hint.
 
-You can also use the `$` skill picker. Codex registers the plugin skill as `housekeeper:search`. Housekeeper searches archived titles, including chats archived before installation. You don't need an API key or an enrolled chat to search.
+Codex registers the skill as `housekeeper:search`. The [desktop guide](https://learn.chatgpt.com/docs/app/slash-commands) also describes skills in the slash menu, but some builds show Housekeeper only in the `$` picker. The plugin doesn't register a standalone `/search` command.
+
+Housekeeper searches archived titles, including chats archived before installation. You don't need an API key or an enrolled chat to search.
 
 Both `Parser — Initial setup` and `Set up CSV parser` match a search for `parser`. Add `setup` to narrow the results to the first title. Words can appear in any order. Exact titles and matching phrases come first, with recent updates breaking ties.
 
@@ -113,7 +115,7 @@ The archive timers accept whole hours or days such as `24h`, `7d`, `30d`, or `pr
 
 Timers establish eligibility. Changes happen only on invocation or at the next authorized scheduled check. Archive checks require the relevant desktop metadata and, for a PR, GitHub access. A host that cannot establish safety may keep skipping a chat.
 
-**Finding archived work.** In Codex for Windows 26.1218.6710.0, ordinary Search chats excludes archived local sessions. Use Housekeeper's **Search** skill in the slash picker to search titles. If the desktop won't open an archived link, use [Settings → Archived chats](https://learn.chatgpt.com/docs/app/settings) to restore it. To keep every chat available to normal search, set both archive timers to `preserve` or request a rename-only watch.
+**Finding archived work.** In Codex for Windows 26.1218.6710.0, ordinary Search chats excludes archived local sessions. Use `$search` to search archived titles. If the desktop won't open an archived link, use [Settings → Archived chats](https://learn.chatgpt.com/docs/app/settings) to restore it. To keep every chat available to normal search, set both archive timers to `preserve` or request a rename-only watch.
 
 ## What protects a manual title?
 
