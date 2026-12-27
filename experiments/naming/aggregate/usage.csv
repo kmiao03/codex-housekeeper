@@ -1,0 +1,4 @@
+stage,calls,input,cache_hits,output,off_peak_usd,peak_usd
+deepseek,30,7663,0,242,0.00129465,0.0025893
+judge,30,13338,0,596,0.0023583,0.0047166
+reverse,30,13338,5120,596,0.00160566,0.00321132

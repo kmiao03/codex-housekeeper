@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 477" width="910" height="477" role="img"><title>Predicted usefulness of a sidebar title</title><rect width="100%" height="100%" rx="14" fill="#f5f8f7"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#132f36">
+<text x="26" y="37" font-size="23" font-weight="650" text-anchor="start">Predicted usefulness of a sidebar title</text>
+<text x="26" y="63" font-size="15" font-weight="400" text-anchor="start">Mean of three blinded ratings per chat. Orange lines show 95% bootstrap intervals across chats.</text>
+<path d="M195.0 85 V429" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="195.0" y="456" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M312.4 85 V429" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="312.4" y="456" font-size="13" font-weight="400" text-anchor="middle">1</text>
+<path d="M429.8 85 V429" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="429.8" y="456" font-size="13" font-weight="400" text-anchor="middle">2</text>
+<path d="M547.2 85 V429" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="547.2" y="456" font-size="13" font-weight="400" text-anchor="middle">3</text>
+<path d="M664.6 85 V429" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="664.6" y="456" font-size="13" font-weight="400" text-anchor="middle">4</text>
+<path d="M782.0 85 V429" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="782.0" y="456" font-size="13" font-weight="400" text-anchor="middle">5</text>
+<text x="26" y="109" font-size="16" font-weight="650" text-anchor="start">DeepSeek Flash</text>
+<rect x="195" y="94" width="560.94" height="20" rx="3" fill="#12685f"/>
+<path d="M737.62 104 H770.26 M737.62 98 v12 M770.26 98 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="109" font-size="16" font-weight="650" text-anchor="end">4.78</text>
+<text x="26" y="155" font-size="16" font-weight="650" text-anchor="start">MiniLM</text>
+<rect x="195" y="140" width="397.87" height="20" rx="3" fill="#12685f"/>
+<path d="M553.77 150 H631.96 M553.77 144 v12 M631.96 144 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="155" font-size="16" font-weight="650" text-anchor="end">3.39</text>
+<text x="26" y="201" font-size="16" font-weight="650" text-anchor="start">Qwen3 0.6B</text>
+<rect x="195" y="186" width="347.03" height="20" rx="3" fill="#12685f"/>
+<path d="M496.37 196 H586.29 M496.37 190 v12 M586.29 190 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="201" font-size="16" font-weight="650" text-anchor="end">2.96</text>
+<text x="26" y="247" font-size="16" font-weight="650" text-anchor="start">TF-IDF</text>
+<rect x="195" y="232" width="296.08" height="20" rx="3" fill="#12685f"/>
+<path d="M457.15 242 H525.01 M457.15 236 v12 M525.01 236 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="247" font-size="16" font-weight="650" text-anchor="end">2.52</text>
+<text x="26" y="293" font-size="16" font-weight="650" text-anchor="start">Existing title</text>
+<rect x="195" y="278" width="272.6" height="20" rx="3" fill="#74868c"/>
+<path d="M414.19 288 H522.43 M414.19 282 v12 M522.43 282 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="293" font-size="16" font-weight="650" text-anchor="end">2.32</text>
+<text x="26" y="339" font-size="16" font-weight="650" text-anchor="start">TextRank</text>
+<rect x="195" y="324" width="250.41000000000003" height="20" rx="3" fill="#12685f"/>
+<path d="M411.49 334 H481.93 M411.49 328 v12 M481.93 328 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="339" font-size="16" font-weight="650" text-anchor="end">2.13</text>
+<text x="26" y="385" font-size="16" font-weight="650" text-anchor="start">YAKE</text>
+<rect x="195" y="370" width="230.93" height="20" rx="3" fill="#12685f"/>
+<path d="M394.58 380 H458.45 M394.58 374 v12 M458.45 374 v12" stroke="#e88d42" stroke-width="3"/>
+<text x="880" y="385" font-size="16" font-weight="650" text-anchor="end">1.97</text>
+</g></svg>

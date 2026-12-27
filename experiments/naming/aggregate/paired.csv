@@ -1,0 +1,29 @@
+method,reference,wins,ties,losses,mean_delta,ci_low,ci_high
+Existing title,Qwen3 0.6B,6,8,16,-0.633,-1.144,-0.122
+Existing title,MiniLM,4,2,24,-1.067,-1.567,-0.544
+Existing title,Codex editor,1,1,28,-2.411,-2.878,-1.933
+TF-IDF,Existing title,17,2,11,0.2,-0.389,0.767
+TF-IDF,Qwen3 0.6B,9,5,16,-0.433,-0.911,0.033
+TF-IDF,MiniLM,5,5,20,-0.867,-1.233,-0.511
+TF-IDF,Codex editor,0,0,30,-2.211,-2.533,-1.9
+TextRank,Existing title,11,5,14,-0.189,-0.767,0.389
+TextRank,Qwen3 0.6B,6,3,21,-0.822,-1.289,-0.356
+TextRank,MiniLM,3,3,24,-1.256,-1.633,-0.878
+TextRank,Codex editor,0,0,30,-2.6,-2.911,-2.267
+YAKE,Existing title,10,6,14,-0.356,-0.767,0.044
+YAKE,Qwen3 0.6B,4,2,24,-0.989,-1.378,-0.6
+YAKE,MiniLM,4,2,24,-1.422,-1.833,-1.011
+YAKE,Codex editor,0,0,30,-2.767,-3.056,-2.489
+MiniLM,Existing title,24,2,4,1.067,0.544,1.567
+MiniLM,Qwen3 0.6B,18,3,9,0.433,-0.044,0.889
+MiniLM,Codex editor,1,4,25,-1.344,-1.633,-1.033
+Qwen3 0.6B,Existing title,16,8,6,0.633,0.122,1.144
+Qwen3 0.6B,MiniLM,9,3,18,-0.433,-0.889,0.044
+Qwen3 0.6B,Codex editor,0,1,29,-1.778,-2.133,-1.433
+DeepSeek Flash,Existing title,28,2,0,2.456,1.967,2.933
+DeepSeek Flash,Qwen3 0.6B,28,2,0,1.822,1.433,2.233
+DeepSeek Flash,MiniLM,25,3,2,1.389,1.011,1.756
+DeepSeek Flash,Codex editor,8,14,8,0.044,-0.156,0.244
+Codex editor,Existing title,28,1,1,2.411,1.933,2.878
+Codex editor,Qwen3 0.6B,29,1,0,1.778,1.433,2.133
+Codex editor,MiniLM,25,4,1,1.344,1.033,1.633

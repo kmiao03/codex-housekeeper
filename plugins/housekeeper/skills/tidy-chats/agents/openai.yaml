@@ -1,0 +1,4 @@
+interface:
+  display_name: "Housekeeper"
+  short_description: "Name Codex chats and archive finished tasks"
+  default_prompt: "Use $tidy-chats to run the offline title demo and explain how to preview this chat."

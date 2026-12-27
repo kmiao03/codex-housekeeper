@@ -1,0 +1,21 @@
+{
+  "naming": {
+    "engine": "deepseek",
+    "model": "deepseek-flash",
+    "redaction": "minimal",
+    "mode": "hybrid",
+    "template": "{repo} · {topic}",
+    "icon": "🧹",
+    "recent_turns": 5,
+    "max_title_chars": 56,
+    "max_context_chars": 48000,
+    "min_new_turns": 3,
+    "cooldown_hours": 24,
+    "protect_recognizable": true,
+    "timeout_seconds": 20
+  },
+  "archive": {
+    "merged": "24h",
+    "inactive": "7d"
+  }
+}

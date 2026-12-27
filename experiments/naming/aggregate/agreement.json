@@ -1,0 +1,7 @@
+{
+ "unique": 238,
+ "all_agree": 168,
+ "pairwise_exact": 0.803921568627451,
+ "pairwise_within_one": 1.0,
+ "pairwise_mae": 0.19607843137254902
+}

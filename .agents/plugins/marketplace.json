@@ -1,0 +1,12 @@
+{
+  "name": "codex-housekeeper",
+  "interface": { "displayName": "Housekeeper" },
+  "plugins": [
+    {
+      "name": "housekeeper",
+      "source": { "source": "local", "path": "./plugins/housekeeper" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

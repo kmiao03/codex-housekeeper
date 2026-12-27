@@ -1,0 +1,36 @@
+{
+  "operation": "rename",
+  "anchor": "Parser",
+  "firstPrompt": "Build a CSV parser with quoted fields.",
+  "turns": [
+    ["Build a CSV parser with quoted fields.", "Added the initial parser."],
+    ["Two quotes inside a field break it.", "Updated the reader to handle escaped quotes."]
+  ],
+  "turnCount": 2,
+  "createdAt": "2026-01-09T12:00:00Z",
+  "repo": "csv-tools",
+  "manual": false,
+  "improve": true,
+  "prState": "merged",
+  "followUp": false,
+  "boundThreadId": "demo-session",
+  "threadId": "demo-session",
+  "expectedTitle": "Parser — Fix quoted fields",
+  "currentTitle": "Parser — Fix quoted fields",
+  "keywords": ["Parser", "CSV", "Quotes"],
+  "topic": "Handle escaped quotes",
+  "boundPR": "https://github.com/example/parser/pull/42",
+  "pullRequest": {
+    "url": "https://github.com/example/parser/pull/42",
+    "merged": true,
+    "mergedAt": "2026-01-10T15:00:00Z"
+  },
+  "lastTurnAt": "2026-01-10T12:00:00Z",
+  "archived": false,
+  "pinned": false,
+  "unread": false,
+  "status": "idle",
+  "scheduled": false,
+  "childrenSafe": true,
+  "worktreeSafe": true
+}

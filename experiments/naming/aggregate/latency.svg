@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 431" width="910" height="431" role="img"><title>Median time to generate one title</title><rect width="100%" height="100%" rx="14" fill="#f5f8f7"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#132f36">
+<text x="26" y="37" font-size="23" font-weight="650" text-anchor="start">Median time to generate one title</text>
+<text x="26" y="63" font-size="15" font-weight="400" text-anchor="start">Milliseconds per request on this machine. Nonlinear axis. Model loading and corpus setup excluded.</text>
+<path d="M195.0 85 V383" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="195.0" y="410" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<path d="M253.89 85 V383" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="253.89" y="410" font-size="13" font-weight="400" text-anchor="middle">1</text>
+<path d="M398.74 85 V383" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="398.74" y="410" font-size="13" font-weight="400" text-anchor="middle">10</text>
+<path d="M587.12 85 V383" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="587.12" y="410" font-size="13" font-weight="400" text-anchor="middle">100</text>
+<path d="M782.0 85 V383" stroke="#cedbd9" stroke-dasharray="3 4"/>
+<text x="782.0" y="410" font-size="13" font-weight="400" text-anchor="middle">1000</text>
+<text x="26" y="109" font-size="16" font-weight="650" text-anchor="start">TF-IDF</text>
+<rect x="195" y="94" width="10.460000000000008" height="20" rx="3" fill="#12685f"/>
+<text x="880" y="109" font-size="16" font-weight="650" text-anchor="end">0.13</text>
+<text x="26" y="155" font-size="16" font-weight="650" text-anchor="start">TextRank</text>
+<rect x="195" y="140" width="146.63" height="20" rx="3" fill="#12685f"/>
+<text x="880" y="155" font-size="16" font-weight="650" text-anchor="end">4.62</text>
+<text x="26" y="201" font-size="16" font-weight="650" text-anchor="start">YAKE</text>
+<rect x="195" y="186" width="263.08" height="20" rx="3" fill="#12685f"/>
+<text x="880" y="201" font-size="16" font-weight="650" text-anchor="end">21.12</text>
+<text x="26" y="247" font-size="16" font-weight="650" text-anchor="start">MiniLM</text>
+<rect x="195" y="232" width="294.7" height="20" rx="3" fill="#12685f"/>
+<text x="880" y="247" font-size="16" font-weight="650" text-anchor="end">31.09</text>
+<text x="26" y="293" font-size="16" font-weight="650" text-anchor="start">Qwen3 0.6B</text>
+<rect x="195" y="278" width="346.53" height="20" rx="3" fill="#12685f"/>
+<text x="880" y="293" font-size="16" font-weight="650" text-anchor="end">58.05</text>
+<text x="26" y="339" font-size="16" font-weight="650" text-anchor="start">DeepSeek Flash</text>
+<rect x="195" y="324" width="534.14" height="20" rx="3" fill="#12685f"/>
+<text x="880" y="339" font-size="16" font-weight="650" text-anchor="end">536.36</text>
+</g></svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img">
+<title>Owner and blinded reviewers on the same chats</title>
+<rect width="900" height="480" fill="#f5f8f7" rx="12"/><g fill="#173d3b" font-family="Segoe UI,Arial,sans-serif">
+<text x="24" y="38" font-size="23" font-weight="700" fill="#173d3b">How useful were the titles?  ·  14 chats</text>
+<text x="24" y="66" font-size="15" font-weight="400" fill="#173d3b">Average rating out of 5. Each chat has one owner score and the mean of three blinded model scores.</text>
+<text x="740" y="103" font-size="14" font-weight="700" fill="#126659">Owner</text>
+<text x="813" y="103" font-size="14" font-weight="700" fill="#924b21">Panel</text>
+<text x="181" y="103" font-size="14" font-weight="400" fill="#173d3b">1</text>
+<path d="M185 115 V462" stroke="#cfdbd8" stroke-dasharray="3 4"/>
+<text x="303" y="103" font-size="14" font-weight="400" fill="#173d3b">2</text>
+<path d="M307 115 V462" stroke="#cfdbd8" stroke-dasharray="3 4"/>
+<text x="425" y="103" font-size="14" font-weight="400" fill="#173d3b">3</text>
+<path d="M429 115 V462" stroke="#cfdbd8" stroke-dasharray="3 4"/>
+<text x="547" y="103" font-size="14" font-weight="400" fill="#173d3b">4</text>
+<path d="M551 115 V462" stroke="#cfdbd8" stroke-dasharray="3 4"/>
+<text x="669" y="103" font-size="14" font-weight="400" fill="#173d3b">5</text>
+<path d="M673 115 V462" stroke="#cfdbd8" stroke-dasharray="3 4"/>
+<text x="24" y="143" font-size="16" font-weight="600" fill="#173d3b">Codex editor</text>
+<path d="M594.5662 135 L629.4338 141" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="594.5662" cy="135" r="5.5" fill="#126659"/>
+<text x="746" y="143" font-size="16" font-weight="600" fill="#126659">4.36</text>
+<circle cx="629.4338" cy="141" r="5.5" fill="#924b21"/>
+<text x="817" y="143" font-size="16" font-weight="600" fill="#924b21">4.64</text>
+<text x="24" y="186" font-size="16" font-weight="600" fill="#173d3b">DeepSeek Flash</text>
+<path d="M568.4338 178 L635.241 184" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="568.4338" cy="178" r="5.5" fill="#126659"/>
+<text x="746" y="186" font-size="16" font-weight="600" fill="#126659">4.14</text>
+<circle cx="635.241" cy="184" r="5.5" fill="#924b21"/>
+<text x="817" y="186" font-size="16" font-weight="600" fill="#924b21">4.69</text>
+<text x="24" y="229" font-size="16" font-weight="600" fill="#173d3b">Existing title</text>
+<path d="M402.8554 221 L280.85540000000003 227" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="402.8554" cy="221" r="5.5" fill="#126659"/>
+<text x="746" y="229" font-size="16" font-weight="600" fill="#126659">2.79</text>
+<circle cx="280.85540000000003" cy="227" r="5.5" fill="#924b21"/>
+<text x="817" y="229" font-size="16" font-weight="600" fill="#924b21">1.79</text>
+<text x="24" y="272" font-size="16" font-weight="600" fill="#173d3b">Qwen3 0.6B</text>
+<path d="M402.8554 264 L414.48199999999997 270" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="402.8554" cy="264" r="5.5" fill="#126659"/>
+<text x="746" y="272" font-size="16" font-weight="600" fill="#126659">2.79</text>
+<circle cx="414.48199999999997" cy="270" r="5.5" fill="#924b21"/>
+<text x="817" y="272" font-size="16" font-weight="600" fill="#924b21">2.88</text>
+<text x="24" y="315" font-size="16" font-weight="600" fill="#173d3b">MiniLM</text>
+<path d="M350.5662 307 L309.9036 313" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="350.5662" cy="307" r="5.5" fill="#126659"/>
+<text x="746" y="315" font-size="16" font-weight="600" fill="#126659">2.36</text>
+<circle cx="309.9036" cy="313" r="5.5" fill="#924b21"/>
+<text x="817" y="315" font-size="16" font-weight="600" fill="#924b21">2.02</text>
+<text x="24" y="358" font-size="16" font-weight="600" fill="#173d3b">YAKE</text>
+<path d="M333.1446 350 L338.95179999999993 356" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="333.1446" cy="350" r="5.5" fill="#126659"/>
+<text x="746" y="358" font-size="16" font-weight="600" fill="#126659">2.21</text>
+<circle cx="338.95179999999993" cy="356" r="5.5" fill="#924b21"/>
+<text x="817" y="358" font-size="16" font-weight="600" fill="#924b21">2.26</text>
+<text x="24" y="401" font-size="16" font-weight="600" fill="#173d3b">TF-IDF</text>
+<path d="M324.4338 393 L368.0 399" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="324.4338" cy="393" r="5.5" fill="#126659"/>
+<text x="746" y="401" font-size="16" font-weight="600" fill="#126659">2.14</text>
+<circle cx="368.0" cy="399" r="5.5" fill="#924b21"/>
+<text x="817" y="401" font-size="16" font-weight="600" fill="#924b21">2.50</text>
+<text x="24" y="444" font-size="16" font-weight="600" fill="#173d3b">TextRank</text>
+<path d="M315.7108 436 L376.7108 442" stroke="#aabdb7" stroke-width="3"/>
+<circle cx="315.7108" cy="436" r="5.5" fill="#126659"/>
+<text x="746" y="444" font-size="16" font-weight="600" fill="#126659">2.07</text>
+<circle cx="376.7108" cy="442" r="5.5" fill="#924b21"/>
+<text x="817" y="444" font-size="16" font-weight="600" fill="#924b21">2.57</text>
+</g></svg>

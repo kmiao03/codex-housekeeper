@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'">
+<title>Housekeeper · Blind title review</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f0;color:#1d3332;margin:0;font:15px/1.48 system-ui,"Segoe UI",sans-serif}
+main{margin:auto;max-width:1390px;padding:24px clamp(16px,4vw,60px)}
+header,.between,nav,.tools,.scores{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #ced6cf;padding-bottom:18px}
+.brand{font-weight:730;font-size:19px;letter-spacing:-.6px;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;background:#154b45;border-radius:8px;color:white;display:grid;place-items:center}
+small,.muted,footer{color:#536863;font-size:13px}
+button,select,.file{border:1px solid #cbd5d0;background:white;color:#204541;cursor:pointer;font:600 13px system-ui;padding:9px 14px;border-radius:8px}
+button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled),.file:hover{border-color:#267565;background:#edf7ef}
+button:focus-visible,select:focus-visible{outline:3px solid #dd874b;outline-offset:2px}
+.primary,.primary:hover:not(:disabled){color:white;background:#145648;border-color:#145648}
+h1{font-size:clamp(22px,2.5vw,32px);font-weight:640;letter-spacing:-1.2px;line-height:1.15;margin:26px 0 7px}
+p{margin:0}aside{min-width:210px;padding-top:12px}
+.track{height:6px;background:#d8dfd8;border-radius:8px;margin-top:8px}
+#bar{height:100%;background:#238372;border-radius:8px}
+.grid{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.36fr);gap:20px;align-items:start;margin:23px 0 16px}
+.panel{border-radius:15px;background:white;border:1px solid #dce2dd;overflow:hidden}
+.panel h2{font-size:16px;font-weight:650;margin:0;letter-spacing:-.25px}
+.head{padding:16px 20px;background:#e9eeea}
+#context{max-height:548px;overflow-y:auto}
+.turn{padding:12px 19px;border-bottom:1px solid #e5eae7;overflow-wrap:anywhere}
+.turn:last-child{border-bottom:0}
+.turn p{white-space:pre-wrap;margin:4px 0 6px;font-size:14px}
+.user{font-size:11px;letter-spacing:1px;font-weight:730;color:#16665c}
+.answer{color:#596962;border-left:2px solid #cedbd6;padding-left:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 16px;min-height:65px;border-top:1px solid #e5eae7}
+.title{font-size:15px;font-weight:550;overflow-wrap:anywhere;line-height:1.3}
+.tag{display:block;font:11px ui-monospace,Consolas,monospace;letter-spacing:.5px;color:#677a74;margin-top:5px}
+.scores{gap:5px;flex-wrap:nowrap}
+.scores button{font-size:14px;font-weight:600;width:34px;height:36px;padding:0;background:#f8faf8}
+.scores button[aria-pressed=true]{background:#145648;color:white;border-color:#145648}
+.legend{display:flex;gap:10px;font-size:12px;color:#405b55;flex-wrap:wrap;margin-top:8px}
+#feedback{font-weight:600;color:#156557}
+footer{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:1px solid #cfdad4;margin-top:20px;padding:15px 0 22px}
+@media(max-width:910px){.grid{grid-template-columns:1fr}.row{padding:12px}#context{max-height:290px}}
+@media(max-width:530px){.row{grid-template-columns:1fr}.scores{justify-content:flex-start}.scores button{width:42px}main{padding:14px}aside{width:100%}}
+</style>
+<main>
+<header><div class="brand"><span class="logo">H</span>Housekeeper <small> / &nbsp; Title study</small></div>
+<div class="tools"><span id="saveState" class="muted" role="status"></span><button id="restore">Import</button><input type="file" id="file" accept=".json" hidden><button class="primary" id="export">Export ratings ↓</button></div></header>
+<div class="between"><div><h1>Which titles would help you find this chat?</h1><p class="muted">Score each title on its own. Consider the latest real task, specificity and readability. Ties are fine.</p></div>
+<aside><div class="between"><b id="progress"></b><small id="percent"></small></div><div class="track"><div id="bar"></div></div></aside></div>
+<div class="grid">
+<section class="panel"><div class="head between"><h2>Conversation</h2><select aria-label="Jump to conversation" id="jump"></select></div><div id="context"></div></section>
+<section class="panel"><div class="head"><div class="between"><h2>Candidate titles</h2><small id="count"></small></div>
+<div class="legend"><span>1 &nbsp;Misleading</span><span>2 &nbsp;Weak clue</span><span>3 &nbsp;Usable</span><span>4 &nbsp;Clear</span><span>5 &nbsp;Excellent</span></div></div>
+<div id="choices"></div></section></div>
+<nav><button id="back">← Previous</button><span id="feedback" role="status"></span><div class="tools"><button id="skip">Next unrated</button><button id="next" class="primary">Next chat →</button></div></nav>
+<footer><span>Private · Excerpts are clipped and screened. Matching titles share one vote. Click a rating again to clear it.</span><span>Export a backup before switching browsers. The file contains IDs and ratings only.</span></footer>
+</main>
+<script id="packet" type="application/json">__BALLOT__</script>
+<script>
+const $=id=>document.getElementById(id), rows=JSON.parse($('packet').textContent)
+const ids=new Set(rows.flatMap(r=>Object.keys(r.titles)))
+const key='housekeeper-v1-'+rows[0].task
+let scores={},i=0
+const wrap=()=>({ballot:key,ratings:scores})
+function load(obj){
+ if(obj.ballot!==key||!obj.ratings||typeof obj.ratings!=='object'||Array.isArray(obj.ratings)||!Object.entries(obj.ratings).every(([k,v])=>ids.has(k)&&Number.isInteger(v)&&v>=1&&v<=5))throw Error('Wrong ballot')
+ scores=obj.ratings
+}
+try{let data=localStorage.getItem(key);if(data)load(JSON.parse(data))}catch{}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(wrap()));$('saveState').textContent='Saved in this browser'}
+ catch{$('saveState').textContent='Autosave unavailable · Export to keep ratings'}
+}
+function el(tag,txt,cl){const e=document.createElement(tag);e.textContent=txt;if(cl)e.className=cl;return e}
+const incomplete=r=>Object.keys(r.titles).some(id=>!scores[id])
+function refresh(){
+ const total=Object.keys(scores).length,pct=Math.floor(total*100/ids.size)
+ $('progress').textContent=total+' / '+ids.size+' rated'
+ $('percent').textContent=pct+'%'
+ $('bar').style.width=pct+'%'
+ const keys=Object.keys(rows[i].titles),n=keys.filter(k=>scores[k]).length
+ $('count').textContent=n+' of '+keys.length+' rated'
+ $('feedback').textContent=total===ids.size?'Complete · Export your ratings':n===keys.length?'Chat complete':''
+ $('back').disabled=!i;$('next').disabled=i===rows.length-1;$('skip').disabled=total===ids.size
+ $('jump').replaceChildren(...rows.map((r,j)=>new Option((incomplete(r)?'':'✓ ')+'Chat '+(j+1)+' / '+rows.length,j,false,i===j)))
+ for(const btn of document.querySelectorAll('.scores button'))btn.setAttribute('aria-pressed',scores[btn.dataset.id]===Number(btn.textContent))
+}
+function render(index){
+ i=index;const r=rows[i];$('context').replaceChildren();$('choices').replaceChildren()
+ r.turns.forEach(([u,a],k)=>{
+  let d=el('div','','turn')
+  d.append(el('span','YOU  /  '+(k+1),'user'),el('p',u||'Excerpt unavailable'))
+  if(a)d.append(el('p',a,'answer'))
+  $('context').append(d)
+ })
+ $('context').scrollTop=0
+ for(const [id,title] of Object.entries(r.titles)){
+  const row=el('div','','row'),left=el('div',title,'title'),group=el('div','','scores')
+  left.append(el('span',id,'tag'));group.setAttribute('role','group');group.setAttribute('aria-label',title)
+  for(let n=1;n<=5;n++){
+   let btn=el('button',n);btn.dataset.id=id
+   btn.onclick=()=>{if(scores[id]===n)delete scores[id];else scores[id]=n;persist();refresh()}
+   group.append(btn)
+  }
+  row.append(left,group);$('choices').append(row)
+ }
+ refresh()
+}
+$('jump').onchange=e=>render(+e.target.value)
+$('back').onclick=()=>render(i-1)
+$('next').onclick=()=>render(i+1)
+$('skip').onclick=()=>{for(let k=1;k<=rows.length;k++){let j=(i+k)%rows.length;if(incomplete(rows[j])){render(j);return}}}
+$('export').onclick=()=>{
+ const link=document.createElement('a'), url=URL.createObjectURL(new Blob([JSON.stringify(wrap(),null,2)],{type:'application/json'}))
+ link.href=url;link.download='housekeeper-ratings.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000)
+}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{const old=scores;load(JSON.parse(await file.text()));if(Object.keys(old).length&&!confirm('Replace local ratings with this backup?'))scores=old;persist();render(i)}
+ catch{$('saveState').textContent='Import failed · Check the ballot ID and scores'}
+ e.target.value=''
+}
+render(Math.max(0,rows.findIndex(incomplete)))
+</script></html>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="502" viewBox="0 0 970 502" role="img"><title>Does more context improve the title?</title><rect width="100%" height="100%" rx="15" fill="#f6f8f7"/><g font-family="Segoe UI,Arial,sans-serif">
+<text x="24" y="37" font-size="23" fill="#173d3b" font-weight="700" text-anchor="start">Does more context improve the title?</text>
+<text x="24" y="64" font-size="15" fill="#173d3b" font-weight="400" text-anchor="start">Full minus short. Intervals resample chats in pairs. Values to the right of zero favor full context.</text>
+<line x1="246.0" y1="102" x2="246.0" y2="460" stroke="#d2dedb" stroke-width="1"/>
+<text x="246.0" y="485" font-size="14" fill="#173d3b" font-weight="400" text-anchor="middle">-1</text>
+<line x1="358.0" y1="102" x2="358.0" y2="460" stroke="#d2dedb" stroke-width="1"/>
+<text x="358.0" y="485" font-size="14" fill="#173d3b" font-weight="400" text-anchor="middle">-0.5</text>
+<line x1="470.0" y1="102" x2="470.0" y2="460" stroke="#849d97" stroke-width="2"/>
+<text x="470.0" y="485" font-size="14" fill="#173d3b" font-weight="400" text-anchor="middle">0</text>
+<line x1="582.0" y1="102" x2="582.0" y2="460" stroke="#d2dedb" stroke-width="1"/>
+<text x="582.0" y="485" font-size="14" fill="#173d3b" font-weight="400" text-anchor="middle">0.5</text>
+<line x1="694.0" y1="102" x2="694.0" y2="460" stroke="#d2dedb" stroke-width="1"/>
+<text x="694.0" y="485" font-size="14" fill="#173d3b" font-weight="400" text-anchor="middle">1</text>
+<text x="940" y="92" font-size="14" fill="#173d3b" font-weight="600" text-anchor="end">Change  [95% CI]</text>
+<text x="22" y="130" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">Existing title</text>
+<line x1="470.0" y1="125" x2="470.0" y2="125" stroke="#08766e" stroke-width="2"/>
+<line x1="470.0" y1="120" x2="470.0" y2="130" stroke="#08766e" stroke-width="2"/>
+<line x1="470.0" y1="120" x2="470.0" y2="130" stroke="#08766e" stroke-width="2"/>
+<circle cx="470.0" cy="125" r="5.5" fill="#08766e"/>
+<text x="940" y="130" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.00  [0.00, 0.00]</text>
+<text x="22" y="175" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">TF-IDF</text>
+<line x1="497.37" y1="170" x2="676.57" y2="170" stroke="#08766e" stroke-width="2"/>
+<line x1="497.37" y1="165" x2="497.37" y2="175" stroke="#08766e" stroke-width="2"/>
+<line x1="676.57" y1="165" x2="676.57" y2="175" stroke="#08766e" stroke-width="2"/>
+<circle cx="586.97" cy="170" r="5.5" fill="#08766e"/>
+<text x="940" y="175" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.52  [0.12, 0.92]</text>
+<text x="22" y="220" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">TextRank</text>
+<line x1="542.17" y1="215" x2="703.95" y2="215" stroke="#08766e" stroke-width="2"/>
+<line x1="542.17" y1="210" x2="542.17" y2="220" stroke="#08766e" stroke-width="2"/>
+<line x1="703.95" y1="210" x2="703.95" y2="220" stroke="#08766e" stroke-width="2"/>
+<circle cx="621.83" cy="215" r="5.5" fill="#08766e"/>
+<text x="940" y="220" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.68  [0.32, 1.04]</text>
+<text x="22" y="265" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">YAKE</text>
+<line x1="492.4" y1="260" x2="698.97" y2="260" stroke="#08766e" stroke-width="2"/>
+<line x1="492.4" y1="255" x2="492.4" y2="265" stroke="#08766e" stroke-width="2"/>
+<line x1="698.97" y1="255" x2="698.97" y2="265" stroke="#08766e" stroke-width="2"/>
+<circle cx="594.45" cy="260" r="5.5" fill="#08766e"/>
+<text x="940" y="265" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.56  [0.10, 1.02]</text>
+<text x="22" y="310" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">MiniLM</text>
+<line x1="223.6" y1="305" x2="405.29" y2="305" stroke="#a24c21" stroke-width="2"/>
+<line x1="223.6" y1="300" x2="223.6" y2="310" stroke="#a24c21" stroke-width="2"/>
+<line x1="405.29" y1="300" x2="405.29" y2="310" stroke="#a24c21" stroke-width="2"/>
+<circle cx="318.17" cy="305" r="5.5" fill="#a24c21"/>
+<text x="940" y="310" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">-0.68  [-1.10, -0.29]</text>
+<text x="22" y="355" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">Qwen3 0.6B</text>
+<line x1="380.4" y1="350" x2="619.34" y2="350" stroke="#08766e" stroke-width="2"/>
+<line x1="380.4" y1="345" x2="380.4" y2="355" stroke="#08766e" stroke-width="2"/>
+<line x1="619.34" y1="345" x2="619.34" y2="355" stroke="#08766e" stroke-width="2"/>
+<circle cx="504.85" cy="350" r="5.5" fill="#08766e"/>
+<text x="940" y="355" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.16  [-0.40, 0.67]</text>
+<text x="22" y="400" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">DeepSeek Flash</text>
+<line x1="522.26" y1="395" x2="659.15" y2="395" stroke="#08766e" stroke-width="2"/>
+<line x1="522.26" y1="390" x2="522.26" y2="400" stroke="#08766e" stroke-width="2"/>
+<line x1="659.15" y1="390" x2="659.15" y2="400" stroke="#08766e" stroke-width="2"/>
+<circle cx="589.46" cy="395" r="5.5" fill="#08766e"/>
+<text x="940" y="400" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.53  [0.23, 0.84]</text>
+<text x="22" y="445" font-size="15" fill="#173d3b" font-weight="600" text-anchor="start">Codex editor</text>
+<line x1="522.26" y1="440" x2="631.77" y2="440" stroke="#08766e" stroke-width="2"/>
+<line x1="522.26" y1="435" x2="522.26" y2="445" stroke="#08766e" stroke-width="2"/>
+<line x1="631.77" y1="435" x2="631.77" y2="445" stroke="#08766e" stroke-width="2"/>
+<circle cx="574.54" cy="440" r="5.5" fill="#08766e"/>
+<text x="940" y="445" font-size="14" fill="#173d3b" font-weight="400" text-anchor="end">+0.47  [0.23, 0.72]</text>
+</g></svg>
