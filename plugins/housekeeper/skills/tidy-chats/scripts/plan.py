@@ -153,8 +153,8 @@ def naming_inputs(snapshot, record):
     return data
 
 
-def decide(s, record, cfg, now, allow_deepseek=False, recheck=False):
-    """Record is per enrolled ID. Fail closed on drift, even if the old name returns."""
+def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=None):
+    """Enrolled and archive-only targets share the same guards and check lifecycle."""
     if record is None:
         return skip("not enrolled")
     if record.get("locked"):
@@ -183,7 +183,8 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False):
         record.pop("pending", None)
         pending = None
     if recheck:
-        if not matches_proposal(s, pending) or pending["action"] != operation or "checked" in pending:
+        if (not matches_proposal(s, pending) or pending["action"] != operation
+                or "checked" in pending or pending.get("scanHost") != scan_host):
             return skip("no matching unexpired proposal")
     elif pending:
         return skip("proposal awaiting verification")
@@ -195,6 +196,9 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False):
                     s.get("turnCount") != pending["turnCount"]):
         return skip("conversation or config changed")
     if operation == "archive":
+        if scan_host and (s.get("boundPR") is not None or record["pr"]) and (
+                not record["pr"] or pr_id(s.get("boundPR")) != record["pr"]):
+            return skip("missing or different PR binding")
         reason = archive_blocker(s, record, cfg["archive"], now)
     else:
         reason = naming_blocker(s, record, cfg["naming"], now)
@@ -221,12 +225,15 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False):
     proposal["proposalId"] = secrets.token_hex(16)
     record["pending"] = dict(proposal, created=now.isoformat(), lastTurnAt=s["lastTurnAt"], mergedAt=merged_at,
                              turnCount=s.get("turnCount"), policy=digest(json.dumps(cfg, sort_keys=True)))
+    if scan_host:
+        record["pending"]["scanHost"] = scan_host
     return dict(proposal, threadId=s["threadId"])
 
 
-def confirm(s, record, now):
+def confirm(s, record, now, scan_host=None):
     pending = (record or {}).get("pending")
-    if not matches_proposal(s, pending) or not confirming(pending, now):
+    if (not matches_proposal(s, pending) or not confirming(pending, now)
+            or pending.get("scanHost") != scan_host):
         raise ValueError("Missing or stale final check")
     title = s.get("currentTitle")
     if not clean(title):
@@ -277,8 +284,15 @@ def store_record(file, record):
         raise
 
 
-def execute(command, s, cfg, now, allow=False):
+def execute(command, s, cfg, now, allow=False, *, scan=False):
     tid = s.get("threadId")
+    scan_host = None
+    if scan:
+        if allow or command not in ("plan", "check", "confirm") or s.get("operation") != "archive":
+            raise ValueError("Scans only support archive plan, check and confirm")
+        scan_host = s.get("hostId")
+        if not clean(scan_host) or scan_host != clean(scan_host) or scan_host != s.get("boundHostId"):
+            return skip("unconfirmed host")
     if command == "preview" and "boundThreadId" not in s:
         return suggest(naming_inputs(s, None), cfg["naming"], clean(s.get("anchor")), allow, preview=True)
     if not clean(tid) or tid != clean(tid) or tid != s.get("boundThreadId"):
@@ -296,6 +310,26 @@ def execute(command, s, cfg, now, allow=False):
         if not take_lock(lock):
             return skip("record locked")
         record = parse_json(file.read_text(encoding="utf-8")) if file.exists() else None
+        # A scan never enrolls a chat. Share its lock with normal watches so that
+        # enrollment cannot race a checked archive. Expire abandoned proposals lazily.
+        transient = file.with_suffix(".scan")
+        if transient.exists():
+            staged = parse_json(transient.read_text(encoding="utf-8"))
+            pending = staged["pending"]
+            if now - timestamp(pending["created"]) > PROPOSAL_TTL and not confirming(pending, now):
+                transient.unlink()
+            elif not scan or record is not None or pending["scanHost"] != scan_host:
+                return skip("archive scan in progress")
+            else:
+                record = staged
+                file = transient
+        if scan and record is None:
+            if command != "plan":
+                return skip("no matching unexpired proposal")
+            if not clean(s.get("currentTitle")) or clean(s["currentTitle"]) == tid:
+                return skip("missing title")
+            file = transient
+            record = {"titleHash": digest(s["currentTitle"]), "pr": pr_id(s.get("boundPR"))}
         before = json.dumps(record)
         if command == "forget":
             file.unlink(missing_ok=True)
@@ -306,12 +340,14 @@ def execute(command, s, cfg, now, allow=False):
             record = enroll(s)
             result = {"action": "enrolled"}
         elif command == "confirm":
-            result = confirm(s, record, now)
+            result = confirm(s, record, now, scan_host)
         elif command in ("plan", "check"):
-            result = decide(s, record, cfg, now, allow, command == "check")
+            result = decide(s, record, cfg, now, allow, command == "check", scan_host)
         else:
             raise ValueError("Unknown command")
-        if json.dumps(record) != before:
+        if file == transient and not record.get("pending"):
+            transient.unlink(missing_ok=True)
+        elif json.dumps(record) != before:
             store_record(file, record)
         return result
 
@@ -322,7 +358,10 @@ def main():
                         choices=["init", "status", "preview", "enroll", "plan", "check", "confirm", "forget"])
     parser.add_argument("--allow-deepseek", action="store_true", help="permit one request using the configured redaction")
     parser.add_argument("--demo", action="store_true", help="format the bundled offline example")
+    parser.add_argument("--scan", action="store_true", help="archive-only cleanup without enrollment")
     args = parser.parse_args()
+    if args.scan and (args.command not in ("plan", "check", "confirm") or args.allow_deepseek or args.demo):
+        parser.error("--scan is only for offline archive plan, check and confirm")
     if args.demo:
         if args.command != "preview" or args.allow_deepseek:
             parser.error("--demo works only for offline previews")
@@ -345,7 +384,8 @@ def main():
         s = parse_json(sys.stdin.buffer.read())
     if not isinstance(s, dict):
         raise ValueError("Expected one JSON object")
-    print(json.dumps(execute(args.command, s, cfg, datetime.now(timezone.utc), args.allow_deepseek)))
+    print(json.dumps(execute(args.command, s, cfg, datetime.now(timezone.utc),
+                             args.allow_deepseek, scan=args.scan)))
 
 
 if __name__ == "__main__":

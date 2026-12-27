@@ -4,9 +4,7 @@
 
 ## About
 
-Housekeeper is a Codex desktop plugin for searching archived chat titles, previewing better names and archiving chats after a pull request (PR) merges.
-
-**Installing Housekeeper doesn't change any chats or start a schedule.**
+Housekeeper keeps your Codex sidebar tidy. **Enable daily cleanup once** and it checks existing and future chats across your available Codex hosts. No per-chat enrollment or API key is needed for archiving. You can also search archived titles and preview better names.
 
 ## Installation
 
@@ -19,7 +17,15 @@ codex plugin add housekeeper@codex-housekeeper
 
 ## Quick start
 
-1. Open a new Codex desktop chat. Type `$search` and select **Search** with the hint **Search titles of archived chats**.
+Open a new Codex desktop chat, select `$tidy-chats` and send this once.
+
+> Enable daily auto-archive for all my Codex chats at 9 am local time. Keep current rules and leave titles alone.
+
+Check that Codex confirms the local schedule is active. Installation alone doesn't start it. Keep the setup chat available. To stop, pause or delete the automation in Codex. For a single pass, ask `$tidy-chats` to “clean up my inactive chats once” instead.
+
+**Find an archived chat**
+
+1. Type `$search` and select **Search** with the hint **Search titles of archived chats**.
 2. Send the skill on its own for a usage hint, even if your archive is empty. To search, add words from a title in any order. For example, `parser setup` matches **Parser — Initial setup**.
 3. Open a result using its chat link. If the link won't open, look up the title in **Settings → Archived chats**.
 
@@ -35,9 +41,9 @@ Select `$tidy-chats` and ask for the offline demo to try naming without a key. C
 
 **What goes to DeepSeek?** DeepSeek previews and renames require `DEEPSEEK_API_KEY` in your environment and may incur charges. By default they send the opening prompt, up to five recent exchanges, the title, an optional keyword and the naming mode. An authorized watch can repeat this without asking again. Default masking leaves emails, paths and ordinary URLs visible and can miss secrets. [Privacy options](docs/guide.md#data-and-cost)
 
-**Will it replace a title I wrote?** Housekeeper asks you to confirm that the current title was generated automatically before it manages a chat. If it detects a manual edit later, it pauses management.
+**Will it replace a title I wrote?** Cleanup never renames chats. To enable renaming, you first confirm the current automatic title for that chat. If it detects a manual edit later, it pauses management.
 
-**When does it archive a chat?** Only on request or during an authorized watch. The defaults are 24 hours after a verified PR merge or 7 days of inactivity for chats with no PR. An unmerged PR, an unread reply or a failed safety check blocks archiving.
+**When does it archive a chat?** At the next scan after 7 days without activity for chats with no PR, or 24 hours after a verified pull request (PR) merge if work hasn't continued. Pinned, unread, busy and scheduled chats stay put. Housekeeper also skips chats when Codex can't verify safety, even if they're old. [All archive rules](docs/guide.md#configuration)
 
 ## Development
 

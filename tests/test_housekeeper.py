@@ -253,6 +253,89 @@ os._exit(0 if plan.take_lock(handle) else 1)
         self.now += timedelta(days=1)
         self.assertEqual(self.call("plan")["action"], "archive")
 
+    def scan(self, command="plan", **changes):
+        snapshot = dict(self.s, hostId="local", boundHostId="local", operation="archive")
+        snapshot.pop("expectedTitle", None)
+        snapshot.pop("manual", None)
+        snapshot.update(changes)
+        result = plan.execute(command, snapshot, self.cfg, self.now, scan=True)
+        if command == "plan" and "proposalId" in result:
+            self.s["proposalId"] = result["proposalId"]
+        return result
+
+    def test_scan_lifecycle_without_enrollment(self):
+        self.s.update(boundPR=None, prState="none", pullRequest=None)
+        self.now = naming.timestamp(self.s["lastTurnAt"]) + timedelta(days=7)
+        self.assertEqual(self.scan(lastTurnAt=(self.now - timedelta(days=6)).isoformat())["action"], "skip")
+        proposal = self.scan()
+        self.assertEqual(proposal["action"], "archive")
+        folder = self.home / "managed"
+        self.assertFalse(list(folder.glob("*.json")))
+        self.assertEqual(self.call("enroll")["action"], "skip")
+        self.assertEqual(self.call("check", operation="archive")["action"], "skip")
+        self.assertEqual(self.scan("check", hostId="other", boundHostId="other")["action"], "skip")
+        self.assertEqual(self.scan("check"), proposal)
+        self.assertEqual(self.scan("check")["action"], "skip")
+        with self.assertRaises(ValueError):
+            self.scan("confirm")
+        self.assertEqual(self.scan("confirm", archived=True)["action"], "confirmed")
+        self.assertFalse(list(folder.glob("*.scan")))
+        self.assertEqual(self.call("plan")["reason"], "not enrolled")
+
+    def test_scan_is_archive_only(self):
+        for args in [("init",), ("enroll",), ("preview",), ("forget",), ("plan",),
+                     ("plan", "--allow-deepseek"), ("--demo",)]:
+            with self.subTest(args=args):
+                self.assertNotEqual(self.cli(*args, "--scan").returncode, 0)
+        self.s.update(operation="archive", hostId="local", boundHostId="local")
+        proposal = json.loads(self.cli("plan", "--scan").stdout)
+        self.assertEqual(proposal["action"], "archive")
+        self.s.update(proposalId=proposal["proposalId"])
+        self.assertEqual(json.loads(self.cli("check", "--scan").stdout), proposal)
+        self.s["archived"] = True
+        self.assertEqual(json.loads(self.cli("confirm", "--scan").stdout)["action"], "confirmed")
+
+    def test_scan_guards_and_expiry(self):
+        for field in ("status", "currentTitle", "hostId", "boundHostId", "boundThreadId",
+                      "unread", "scheduled", "worktreeSafe", "childrenSafe", "followUp",
+                      "lastTurnAt", "prState", "pullRequest", "boundPR", "archived", "pinned"):
+            with self.subTest(field=field):
+                self.assertEqual(self.scan(**{field: None})["action"], "skip")
+        for changes in (dict(status="notLoaded"), dict(manual=True), dict(unread=True),
+                        dict(currentTitle=self.s["threadId"]),
+                        dict(boundPR="oops", prState="none", pullRequest=None), dict(followUp=True),
+                        dict(lastTurnAt="2026-01-11T12:00:00Z"), dict(prState="open")):
+            self.assertEqual(self.scan(**changes)["action"], "skip")
+        self.assertFalse(list((self.home / "managed").glob("*.scan")))
+        self.cfg["archive"]["merged"] = "preserve"
+        self.assertEqual(self.scan()["action"], "skip")
+        self.cfg["archive"]["merged"] = "24h"
+        self.now = naming.timestamp(self.s["pullRequest"]["mergedAt"]) + timedelta(hours=23)
+        self.assertEqual(self.scan()["action"], "skip")
+        self.now += timedelta(hours=1)
+        self.assertEqual(self.scan()["action"], "archive")
+        self.now += timedelta(minutes=11)
+        self.assertEqual(self.scan("check")["action"], "skip")
+        self.assertEqual(self.call("enroll")["action"], "enrolled")
+
+    def test_scan_failed_check_consumes_proposal(self):
+        for changes in (dict(pinned=True), dict(scheduled=True), dict(currentTitle="edited"),
+                        dict(boundPR=self.s["boundPR"]+"1"), dict(boundPR=None),
+                        dict(prState="none", pullRequest=None),
+                        dict(worktreeSafe=False), dict(childrenSafe=False)):
+            self.assertEqual(self.scan()["action"], "archive")
+            self.assertEqual(self.scan("check", **changes)["action"], "skip")
+            self.assertEqual(self.scan("check")["action"], "skip")
+
+    def test_scan_respects_existing_watch_and_manual_lock(self):
+        self.call("enroll")
+        self.assertEqual(self.scan(prState="none", boundPR=None, pullRequest=None)["action"], "skip")
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.call("plan")["action"], "skip")
+        self.assertEqual(self.scan("check", currentTitle="manual")["action"], "skip")
+        self.assertIn("paused", self.scan()["reason"])
+        self.assertIn("paused", self.call("plan")["reason"])
+
     def test_display_modes_and_metadata(self):
         for mode, title in (("first", "Parser · CSV · Quotes"), ("latest", "Handle escaped quotes"),
                             ("keywords", "Parser · CSV · Quotes"), ("template", "csv-tools #42 · 2026-01-09 · Parser")):
