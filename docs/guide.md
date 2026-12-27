@@ -6,7 +6,7 @@
 
 In a new Codex desktop chat, select `$tidy-chats` and send “Enable daily auto-archive for all my Codex chats.” The default is 9 am local time. You can specify another time. Verify the local automation is active and keep its control chat available. Pause or delete the automation to stop future scans. The plugin has no background service. Runs depend on the Codex desktop scheduler and access to each host.
 
-Each run lists unarchived Codex chats again, including new ones. It skips the control chat and checks each candidate independently against the [archive rules](#configuration). A missing title, an unloaded chat, or incomplete evidence about schedules or worktrees can prevent an archive indefinitely. Check the run summary for skipped chats. To run once without scheduling, ask for “one cleanup of my inactive chats.”
+Each run lists unarchived Codex chats again, including new ones. It skips the control chat and checks each candidate independently against the [archive rules](#configuration). An unloaded chat or incomplete evidence about schedules, managed worktrees or dependent chats can prevent an archive indefinitely. A missing title alone does not block cleanup of an unenrolled chat. Check the run summary for skipped chats. To run once without scheduling, ask for “one cleanup of my inactive chats.”
 
 Cleanup never enrolls chats, sends text to DeepSeek or changes titles. It respects existing manual locks and PR bindings. Naming remains a separate opt-in per chat.
 
@@ -126,6 +126,8 @@ The plugin keeps per-chat state under `managed/` in its private directory. Recor
 ## Planner and verification
 
 The [planner](../plugins/housekeeper/skills/tidy-chats/scripts/plan.py) takes one UTF-8 JSON snapshot on stdin. One-time and scheduled scans use `plan --scan` → `check --scan` → desktop archive → `confirm --scan` for each target. Each call requires `operation: archive`, `boundHostId` and `boundThreadId` from history, and matching `hostId` and `threadId` from the target. For unenrolled chats a temporary `.scan` proposal is removed on confirmation, failed safety check or the next visit after expiry. No naming permissions are created.
+
+For unenrolled chats, `--scan` treats an omitted, null, blank or ID-only `currentTitle` as untitled. The same host and thread must pass all checks, including an explicit archived state on readback. A title appearing, disappearing or changing during verification stops the run for that chat. Enrolled chats require a matching title throughout archive cleanup. This preserves the manual-edit check. Cleanup never generates a title, so an untitled archive has no keywords for `$search` to match.
 
 For an individual watch, use `enroll` → `plan` → `check` → desktop change → `confirm`. Use `forget` to remove the local record. Neither a proposal nor a successful check changes Codex by itself.
 

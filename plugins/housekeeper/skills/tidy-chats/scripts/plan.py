@@ -158,6 +158,16 @@ def naming_inputs(snapshot, record):
     return data
 
 
+def title_fingerprint(s, scan_host):
+    """A desktop history row may display the thread ID in place of a title."""
+    title = s.get("currentTitle")
+    if title is not None and not isinstance(title, str):
+        raise ValueError("Invalid title metadata")
+    if not clean(title) or (scan_host and clean(title) == s["threadId"]):
+        return None
+    return digest(title)
+
+
 def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=None):
     """Enrolled and archive-only targets share the same guards and check lifecycle."""
     if record is None:
@@ -169,13 +179,14 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=N
     # failed safety check cannot be replayed or block a fresh plan.
     if recheck and matches_proposal(s, pending) and "checked" not in pending:
         record.pop("pending")
-    if not clean(s.get("currentTitle")):
+    observed = title_fingerprint(s, scan_host)
+    if observed is None and (not scan_host or record["titleHash"] is not None):
         return skip("missing title")
-    if (confirming(pending, now) and pending.get("title") == s["currentTitle"]
+    if (confirming(pending, now) and pending["action"] == "rename" and pending["title"] == s["currentTitle"]
             and s.get("manual") is not True):
         # Another run may see the desktop write before its owner confirms it.
         return skip("rename awaiting confirmation")
-    if digest(s["currentTitle"]) != record["titleHash"] or s.get("manual") is True:
+    if observed != record["titleHash"] or s.get("manual") is True:
         record.pop("pending", None)
         record["locked"] = True
         return skip("manual change detected, management paused")
@@ -245,10 +256,11 @@ def confirm(s, record, now, scan_host=None):
     if (not matches_proposal(s, pending) or not confirming(pending, now)
             or pending.get("scanHost") != scan_host):
         raise ValueError("Missing or stale final check")
-    title = s.get("currentTitle")
-    if not clean(title):
+    observed = title_fingerprint(s, scan_host)
+    if observed is None and (not scan_host or record["titleHash"] is not None):
         raise ValueError("Missing title during verification")
-    changed = digest(title) != record["titleHash"] and title != pending.get("title")
+    expected_rename = pending["action"] == "rename" and s.get("currentTitle") == pending["title"]
+    changed = observed != record["titleHash"] and not expected_rename
     if changed or s.get("manual") is True:
         record.pop("pending")
         record["locked"] = True
@@ -320,6 +332,8 @@ def execute(command, s, cfg, now, allow=False, *, scan=False):
         if not take_lock(lock):
             return skip("record locked")
         record = parse_json(file.read_text(encoding="utf-8")) if file.exists() else None
+        if scan and file.exists() and (not isinstance(record, dict) or not record.get("titleHash")):
+            return skip("cannot verify enrolled title")
         # A scan never enrolls a chat. Share its lock with normal watches so that
         # enrollment cannot race a checked archive. Expire abandoned proposals lazily.
         transient = file.with_suffix(".scan")
@@ -336,10 +350,9 @@ def execute(command, s, cfg, now, allow=False, *, scan=False):
         if scan and record is None:
             if command != "plan":
                 return skip("no matching unexpired proposal")
-            if not clean(s.get("currentTitle")) or clean(s["currentTitle"]) == tid:
-                return skip("missing title")
             file = transient
-            record = {"titleHash": digest(s["currentTitle"]), "pr": pr_id(s.get("boundPR"))}
+            # A null hash is valid only in a transient, host-bound archive scan.
+            record = {"titleHash": title_fingerprint(s, scan_host), "pr": pr_id(s.get("boundPR"))}
         before = json.dumps(record)
         if command == "forget":
             file.unlink(missing_ok=True)

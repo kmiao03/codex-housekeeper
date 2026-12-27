@@ -275,7 +275,7 @@ os._exit(0 if plan.take_lock(handle) else 1)
         for changes in (dict(unread=None), dict(unread=0), dict(pinned=True), dict(scheduled=True),
                         dict(scheduled=None), dict(status="notLoaded"), dict(followUp=True),
                         dict(worktreeSafe=False), dict(childrenSafe=False), dict(prState="open"),
-                        dict(currentTitle=None), dict(lastTurnAt=self.now.isoformat())):
+                        dict(lastTurnAt=self.now.isoformat())):
             with self.subTest(changes=changes):
                 self.assertEqual(self.scan(**{"unread": True, **changes})["action"], "skip")
         proposal = self.scan(unread=True)
@@ -353,14 +353,64 @@ os._exit(0 if plan.take_lock(handle) else 1)
         self.s["archived"] = True
         self.assertEqual(json.loads(self.cli("confirm", "--scan").stdout)["action"], "confirmed")
 
+    def test_untitled_scan_verifies_archive_without_enrollment(self):
+        self.s.pop("currentTitle")
+        self.s.update(boundPR=None, pullRequest=None, prState="none")
+        for title in (None, "", "  ", self.s["threadId"]):
+            with self.subTest(title=title):
+                proposal = self.scan(currentTitle=title)
+                self.assertEqual(proposal["action"], "archive")
+                self.assertEqual(self.scan("check"), proposal)
+                self.assertEqual(self.scan("check")["action"], "skip")
+                with self.assertRaisesRegex(ValueError, "Archive not verified"):
+                    self.scan("confirm", archived=False)
+                self.assertEqual(self.scan("confirm", archived=True, currentTitle=title)["action"], "confirmed")
+        folder = self.home / "managed"
+        self.assertFalse(list(folder.glob("*.scan")))
+        self.assertFalse(list(folder.glob("*.json")))
+
+    def test_untitled_scan_preserves_guards(self):
+        self.s["currentTitle"] = None
+        for changes in (dict(manual=True), dict(unread=True), dict(pinned=True), dict(scheduled=True),
+                        dict(worktreeSafe=None), dict(childrenSafe=None), dict(followUp=None),
+                        dict(status="notLoaded"), dict(archived=True), dict(prState="open"),
+                        dict(boundThreadId="wrong"), dict(boundHostId="wrong"),
+                        dict(lastTurnAt=self.now.isoformat())):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.scan(**changes)["action"], "skip")
+        with self.assertRaises(ValueError):
+            self.scan(currentTitle=123)
+        with self.assertRaises(ValueError):
+            self.scan(operation="rename")
+        for changes in (dict(currentTitle="A new title"), dict(manual=True), dict(pinned=True)):
+            self.assertEqual(self.scan()["action"], "archive")
+            self.assertEqual(self.scan("check", **changes)["action"], "skip")
+            self.assertEqual(self.scan("check")["action"], "skip")
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.scan("check", hostId="other", boundHostId="other")["action"], "skip")
+        self.assertEqual(self.scan("check")["action"], "archive")
+        self.assertEqual(self.scan("confirm", archived=True, currentTitle="edited")["action"], "skip")
+
+    def test_archive_scan_still_protects_known_titles(self):
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.scan("check", currentTitle=None)["action"], "skip")
+        self.call("enroll")
+        for title in (None, "", self.s["threadId"]):
+            self.assertEqual(self.scan(currentTitle=title)["action"], "skip")
+        for title in (None, ""):
+            self.assertEqual(self.call("plan", currentTitle=title)["action"], "skip")
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.scan("check")["action"], "archive")
+        with self.assertRaisesRegex(ValueError, "Missing title"):
+            self.scan("confirm", currentTitle=None, archived=True)
+
     def test_scan_guards_and_expiry(self):
-        for field in ("status", "currentTitle", "hostId", "boundHostId", "boundThreadId",
+        for field in ("status", "hostId", "boundHostId", "boundThreadId",
                       "unread", "scheduled", "worktreeSafe", "childrenSafe", "followUp",
                       "lastTurnAt", "prState", "pullRequest", "boundPR", "archived", "pinned"):
             with self.subTest(field=field):
                 self.assertEqual(self.scan(**{field: None})["action"], "skip")
         for changes in (dict(status="notLoaded"), dict(manual=True), dict(unread=True),
-                        dict(currentTitle=self.s["threadId"]),
                         dict(boundPR="oops", prState="none", pullRequest=None), dict(followUp=True),
                         dict(lastTurnAt="2026-01-11T12:00:00Z"), dict(prState="open")):
             self.assertEqual(self.scan(**changes)["action"], "skip")

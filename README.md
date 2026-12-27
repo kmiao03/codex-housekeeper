@@ -43,6 +43,8 @@ Select `$tidy-chats` and ask for the offline demo to try naming without a key. C
 
 **Will it replace a title I wrote?** Cleanup never renames chats. To enable renaming, you first confirm the current automatic title for that chat. If it detects a manual edit later, it pauses management.
 
+**Can it archive untitled chats?** Yes. Cleanup identifies chats by host and thread ID. Enrolled chats still need a matching title to protect manual edits. Untitled chats won't match a keyword search in `$search`.
+
 **When does it archive a chat?** At the next scan after 7 days without activity for chats with no PR, or 24 hours after a verified pull request (PR) merge if work hasn't continued. Busy and scheduled chats stay put. Pinned and unread chats are protected by default. You can ask `$tidy-chats` to include unread chats while keeping pinned chats safe. Housekeeper also skips chats when Codex can't verify safety, even if they're old. [All archive rules](docs/guide.md#configuration)
 
 ## Development
@@ -60,7 +62,7 @@ To test local changes in a fresh Codex profile, use `codex plugin marketplace ad
 
 ## Contributing
 
-[Report an issue](https://github.com/kmiao03/codex-housekeeper/issues) with a synthetic example, expected result and actual result. For a fix, include a regression test and run the suite before opening a pull request. Keep personal chat exports and keys out of reports and commits.
+[Report an issue](https://github.com/kmiao03/codex-housekeeper/issues) with a synthetic example, expected result and actual result. For code changes, add or update tests and documentation. Run the suite before opening a pull request. Keep personal chat exports and keys out of reports and commits.
 
 ## License
 
