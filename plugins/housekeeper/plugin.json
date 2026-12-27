@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "housekeeper",
-  "version": "0.3.0",
-  "description": "Keep Codex chats recognizable with configurable DeepSeek titles, manual title protection and opt-in cleanup after merges or inactivity."
+  "version": "0.4.0",
+  "description": "Find archived Codex chats by title, name tasks with DeepSeek and archive finished work on an opt-in schedule."
 }

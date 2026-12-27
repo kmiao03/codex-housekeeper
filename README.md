@@ -12,7 +12,21 @@ Parser — Stream large files
 
 The default title combines a recognizable keyword with the task that distinguishes this chat. You can fix the keyword yourself. Housekeeper uses the opening prompt and up to five recent exchanges so a final “thanks” has less chance of displacing the original task.
 
-## Try it in a minute
+## Find an archived chat
+
+In a new Codex chat after installation, type **`$find-chats parser setup`**. Housekeeper looks through archived titles, including chats archived before installation. You don't need an API key or an enrolled chat to search.
+
+Both `Parser — Initial setup` and `Set up CSV parser` match a search for `parser`. Add `setup` to narrow the results to the first title. Words can appear in any order. Exact titles and matching phrases come first, with recent updates breaking ties.
+
+The skill returns titles, dates and chat links. It leaves the chats archived. It never searches conversation text or calls DeepSeek. This is a separate skill, so the built-in Search chats box stays unchanged.
+
+From a checkout with a current Codex CLI you can also run the [local helper](plugins/housekeeper/skills/find-chats/scripts/search.py).
+
+```sh
+python plugins/housekeeper/skills/find-chats/scripts/search.py "parser setup"
+```
+
+## Try the naming demo
 
 From the repository root, run the offline demo with Python 3.10 or newer. The plugin uses the standard library.
 
@@ -97,7 +111,7 @@ The archive timers accept whole hours or days such as `24h`, `7d`, `30d`, or `pr
 
 Timers establish eligibility. Changes happen only on invocation or at the next authorized scheduled check. Archive checks require the relevant desktop metadata and, for a PR, GitHub access. A host that cannot establish safety may keep skipping a chat.
 
-**Finding archived work.** In Codex for Windows 26.1218.6710.0, ordinary Search chats excludes archived local sessions. Use [Settings → Archived chats](https://learn.chatgpt.com/docs/app/settings) to restore one. To keep every chat available to normal search, set both archive timers to `preserve` or request a rename-only watch.
+**Finding archived work.** In Codex for Windows 26.1218.6710.0, ordinary Search chats excludes archived local sessions. Use `$find-chats` to search titles. If the desktop won't open an archived link, use [Settings → Archived chats](https://learn.chatgpt.com/docs/app/settings) to restore it. To keep every chat available to normal search, set both archive timers to `preserve` or request a rename-only watch.
 
 ## What protects a manual title?
 
