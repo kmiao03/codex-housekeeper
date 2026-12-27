@@ -55,8 +55,12 @@ def enroll(s):
 
 
 def archive_blocker(s, record, opts, now):
-    if s.get("unread") is not False or s.get("scheduled") is not False:
-        return "unread or scheduled status not clear"
+    if type(s.get("unread")) is not bool:
+        return "unread status unknown"
+    if s["unread"] and opts["protect_unread"]:
+        return "unread chat protected"
+    if s.get("scheduled") is not False:
+        return "scheduled or schedule status unknown"
     if s.get("worktreeSafe") is not True or s.get("childrenSafe") is not True:
         return "worktree or dependents need review"
     if s.get("followUp") is not False:
@@ -369,9 +373,10 @@ def main():
         s = parse_json(EXAMPLE.with_name("example.json").read_text(encoding="utf-8"))
         s.pop("boundThreadId", None)  # The demo never consults enrollment state.
     elif args.command == "status":
-        opts = config()["naming"]
+        cfg = config()
+        opts = cfg["naming"]
         print(json.dumps({"engine": opts["engine"], "redaction": opts["redaction"],
-                          "keyAvailable": bool(naming.api_key())}))
+                          "keyAvailable": bool(naming.api_key()), "archive": cfg["archive"]}))
         return
     elif args.command == "init":
         home().mkdir(mode=0o700, parents=True, exist_ok=True)

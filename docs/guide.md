@@ -89,7 +89,10 @@ The archive timers accept whole hours or days such as `24h`, `7d`, `30d`, or `pr
 | Bound GitHub PR | Wait 24 hours after a verified merge. Preserve if work continued after the merge. |
 | Confirmed no PR | Wait 7 days after the last completed turn. |
 | Open, unverified, unrelated or closed without merge | Preserve. Never substitute the inactivity timer. |
-| Pinned, busy, unread, scheduled, pending follow-up, or at risk of losing worktrees or dependent chats | Skip archiving. Missing safety evidence also blocks archiving. |
+| Unread | Skip by default. Set `archive.protect_unread` to `false` to include unread chats. |
+| Pinned, busy, scheduled, pending follow-up, or at risk of losing worktrees or dependent chats | Skip archiving. Missing safety evidence also blocks archiving. |
+
+To include unread chats in one-time cleanup, daily scans and individual archive watches, ask `$tidy-chats` to turn off unread protection or merge `{"archive":{"protect_unread":false}}` into your private config. This can archive a reply before you see it. Housekeeper never marks a chat read. Unknown read state still blocks archiving. Set the option back to `true` to restore protection. If an older automation explicitly says to skip unread chats, ask Housekeeper to update its prompt to follow your config.
 
 Timers establish eligibility. Changes happen only on invocation or at the next authorized scheduled check. Archive checks require the relevant desktop metadata and, for a PR, GitHub access. A host that cannot establish safety may keep skipping a chat.
 

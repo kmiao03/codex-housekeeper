@@ -86,6 +86,9 @@ def config(overrides=None):
     fields = validate_template(opts["template"])
     if opts["mode"] == "template" and "icon" in fields and not opts["icon"].strip():
         raise ValueError("The selected template requires a nonblank icon")
-    for value in defaults["archive"].values():
-        duration(value)
+    archive = defaults["archive"]
+    for timer in ("merged", "inactive"):
+        duration(archive[timer])
+    if type(archive["protect_unread"]) is not bool:
+        raise ValueError("archive.protect_unread must be a boolean")
     return defaults

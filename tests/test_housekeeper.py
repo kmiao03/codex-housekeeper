@@ -263,6 +263,37 @@ os._exit(0 if plan.take_lock(handle) else 1)
             self.s["proposalId"] = result["proposalId"]
         return result
 
+    def test_unread_protection_is_opt_out_and_strictly_boolean(self):
+        self.assertTrue(settings.config()["archive"]["protect_unread"])
+        self.assertEqual(self.scan(unread=True)["reason"], "unread chat protected")
+        for value in (0, 1, "false", None, []):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "protect_unread"):
+                settings.config({"archive": {"protect_unread": value}})
+        (self.home / "config.json").write_text('{"archive":{"protect_unread":false}}', encoding="utf-8")
+        self.cfg = settings.config()
+        self.assertFalse(json.loads(self.cli("status").stdout)["archive"]["protect_unread"])
+        for changes in (dict(unread=None), dict(unread=0), dict(pinned=True), dict(scheduled=True),
+                        dict(scheduled=None), dict(status="notLoaded"), dict(followUp=True),
+                        dict(worktreeSafe=False), dict(childrenSafe=False), dict(prState="open"),
+                        dict(currentTitle=None), dict(lastTurnAt=self.now.isoformat())):
+            with self.subTest(changes=changes):
+                self.assertEqual(self.scan(**{"unread": True, **changes})["action"], "skip")
+        proposal = self.scan(unread=True)
+        self.assertEqual(proposal["action"], "archive")
+        self.assertEqual(self.scan("check", unread=True), proposal)
+
+    def test_unread_opt_out_respects_inactivity_timer_and_policy_changes(self):
+        self.cfg["archive"]["protect_unread"] = False
+        self.s.update(operation="archive", unread=True, boundPR=None, prState="none", pullRequest=None)
+        self.call("enroll")
+        self.now = naming.timestamp(self.s["lastTurnAt"]) + timedelta(days=6)
+        self.assertEqual(self.call("plan")["action"], "skip")
+        self.now += timedelta(days=1)
+        self.assertEqual(self.call("plan")["action"], "archive")
+        self.cfg["archive"]["protect_unread"] = True
+        self.assertEqual(self.call("check")["action"], "skip")
+        self.assertEqual(self.call("plan")["action"], "skip")
+
     def test_scan_lifecycle_without_enrollment(self):
         self.s.update(boundPR=None, prState="none", pullRequest=None)
         self.now = naming.timestamp(self.s["lastTurnAt"]) + timedelta(days=7)
@@ -424,7 +455,8 @@ os._exit(0 if plan.take_lock(handle) else 1)
     def test_status_is_local_and_never_prints_the_key(self):
         os.environ["DEEPSEEK_API_KEY"] = "private-placeholder"
         status = self.cli("status")
-        self.assertEqual(json.loads(status.stdout), dict(engine="deepseek", redaction="minimal", keyAvailable=True))
+        self.assertEqual(json.loads(status.stdout), dict(engine="deepseek", redaction="minimal", keyAvailable=True,
+                                                        archive=settings.config()["archive"]))
         self.assertNotIn(b"private-placeholder", status.stdout + status.stderr)
         # Windows can drop empty variables when spawning a child process.
         os.environ["DEEPSEEK_API_KEY"] = " "
