@@ -1,0 +1,4 @@
+interface:
+  display_name: "Search"
+  short_description: "Search titles of archived chats"
+  default_prompt: "$search"

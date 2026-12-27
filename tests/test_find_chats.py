@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] /
-                       "plugins/housekeeper/skills/find-chats/scripts"))
+                       "plugins/housekeeper/skills/search/scripts"))
 import search
 
 

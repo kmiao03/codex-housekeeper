@@ -1,4 +1,0 @@
-interface:
-  display_name: "Housekeeper · Find archived chats"
-  short_description: "Search archived Codex chats by title"
-  default_prompt: "Use $find-chats to look up an archived Codex chat by its title."
