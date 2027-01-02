@@ -48,7 +48,7 @@ def app_server():
         raise SearchError("Local Codex server stopped or timed out")
 
     try:
-        request("initialize", {"clientInfo": {"name": "housekeeper", "version": "0.7.0"},
+        request("initialize", {"clientInfo": {"name": "housekeeper", "version": "0.8.0"},
                                "capabilities": {"experimentalApi": True}})
         send({"method": "initialized", "params": {}})
         yield request

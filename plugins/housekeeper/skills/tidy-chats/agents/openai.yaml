@@ -1,4 +1,4 @@
 interface:
   display_name: "Housekeeper"
-  short_description: "Auto-archive eligible chats or preview titles"
-  default_prompt: "Use $tidy-chats to enable daily auto-archive for all my Codex chats at 9 am local time. Keep current rules and leave titles alone."
+  short_description: "Preview cleanup, auto-archive chats or preview titles"
+  default_prompt: "Use $tidy-chats to preview cleanup. Show counts and reasons only. Do not archive, rename or schedule anything."

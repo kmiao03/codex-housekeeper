@@ -2,6 +2,12 @@
 
 [English README](../README.md) · [简体中文](../README_ZH.md)
 
+## Preview cleanup
+
+Select `$tidy-chats` and ask “What would you archive? Preview only.” Housekeeper checks the current rules once. It reports how many chats qualify and why others were skipped. It flags incomplete scans, so an unavailable host cannot look like an empty one.
+
+The desktop assistant may need to read recent activity to verify completion and follow-ups, and look up associated PRs on GitHub. It returns counts without chat titles or messages. Preview never calls DeepSeek, changes chats, saves proposals or creates a schedule. A busy chat or concurrent cleanup can change the answer. A later cleanup checks again.
+
 ## Automatic cleanup
 
 In a new Codex desktop chat, select `$tidy-chats` and send “Enable daily auto-archive for all my Codex chats.” The default is 9 am local time. You can specify another time. Verify the local automation is active and keep its control chat available. Pause or delete the automation to stop future scans. The plugin has no background service. Runs depend on the Codex desktop scheduler and access to each host.
@@ -138,15 +144,7 @@ The plugin keeps per-chat state under `managed/` in its private directory. Recor
 
 ## Planner and verification
 
-The [planner](../plugins/housekeeper/skills/tidy-chats/scripts/plan.py) takes one UTF-8 JSON snapshot on stdin. One-time and scheduled scans use `plan --scan` → `check --scan` → desktop archive → `confirm --scan` for each target. Each call requires `operation: archive`, `boundHostId` and `boundThreadId` from history, and matching `hostId` and `threadId` from the target. For unenrolled chats a temporary `.scan` proposal is removed on confirmation, failed safety check or the next visit after expiry. No naming permissions are created.
-
-Supply `worktreeSafe` and `childrenSafe` independently as true (verified safe), false (known risk) or null/omitted (unknown). Strict and balanced reject malformed values.
-
-For unenrolled chats, `--scan` treats an omitted, null, blank or ID-only `currentTitle` as untitled. The same host and thread must pass all checks, including an explicit archived state on readback. A title appearing, disappearing or changing during verification stops the run for that chat. Enrolled chats require a matching title throughout archive cleanup. This preserves the manual-edit check. Cleanup never generates a title, so an untitled archive has no keywords for `$search` to match.
-
-For an individual watch, use `enroll` → `plan` → `check` → desktop change → `confirm`. Use `forget` to remove the local record. Neither a proposal nor a successful check changes Codex by itself.
-
-For enrolled previews include both thread IDs to inspect the saved keyword and PR binding. Starting with 0.2.1, copy the `proposalId` from your own plan into both `check` and `confirm`. A failed safety check consumes that proposal. Never reuse another run's ID. Let older pending proposals expire before upgrading. The empty `.lock` files are intentional. Only an active operating system lock blocks another worker.
+Before archiving, Housekeeper rechecks the chat and policy. A preview cannot authorize a change. See the [planner contract](planner.md) for the technical details.
 
 ## Experiments
 

@@ -371,6 +371,54 @@ os._exit(0 if plan.take_lock(handle) else 1)
         self.assertEqual(proposal["action"], "archive")
         self.assertEqual(self.scan("check", pinned=True), proposal)
 
+    def test_archive_preview_cli_has_no_authority_or_side_effects(self):
+        self.s.update(operation="archive", hostId="local", boundHostId="local")
+        preview = self.cli("preview", "--scan")
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(json.loads(preview.stdout), {"action": "preview", "eligible": True})
+        self.assertNotEqual(self.cli("preview", "--scan", "--allow-deepseek").returncode, 0)
+        self.assertNotEqual(self.cli("preview", "--scan", "--demo").returncode, 0)
+        self.s.pop("boundThreadId")
+        self.assertEqual(json.loads(self.cli("preview", "--scan").stdout), plan.skip("unconfirmed chat"))
+        self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_archive_preview_and_plan_agree_on_blockers(self):
+        for changes in (dict(pinned=True), dict(unread=True), dict(scheduled=True),
+                        dict(worktreeSafe=False), dict(childrenSafe=False), dict(followUp=True),
+                        dict(boundHostId="wrong"), dict(boundThreadId="wrong"), dict(prState="open"),
+                        dict(status="busy"), dict(lastTurnAt=self.now.isoformat())):
+            with self.subTest(changes=changes):
+                result = self.scan("preview", **changes)
+                self.assertEqual(result["action"], "skip")
+                self.assertEqual(result, self.scan(**changes))
+
+    def test_archive_preview_does_not_write_or_consume_pending_scans(self):
+        preview = {"action": "preview", "eligible": True}
+        with patch("plan.secrets.token_hex", side_effect=AssertionError), \
+                patch("naming.request", side_effect=AssertionError):
+            self.assertEqual(self.scan("preview", currentTitle=None), preview)
+            self.assertEqual(self.scan("preview"), preview)
+        self.assertFalse(self.home.joinpath("managed").exists())
+        self.assertEqual(self.scan()["action"], "archive")
+        file, = (self.home / "managed").glob("*.scan")
+        before = file.read_bytes()
+        self.assertEqual(self.scan("preview")["action"], "skip")
+        self.assertEqual(self.scan("preview", boundHostId="other", hostId="other")["action"], "skip")
+        self.now += plan.PROPOSAL_TTL + timedelta(seconds=1)
+        self.assertEqual(self.scan("preview"), preview)
+        self.assertEqual(file.read_bytes(), before)
+
+    def test_archive_preview_never_writes_a_manual_lock(self):
+        self.call("enroll")
+        file, = (self.home / "managed").glob("*.json")
+        before = file.read_bytes()
+        self.assertEqual(self.scan("preview", currentTitle="Changed")["action"], "skip")
+        self.assertEqual(self.scan("preview"), {"action": "preview", "eligible": True})
+        self.assertEqual(file.read_bytes(), before)
+        self.assertEqual(self.scan()["action"], "archive")
+        self.assertEqual(self.scan("preview")["action"], "skip")
+        self.assertEqual(self.scan("check")["action"], "archive")
+
     def test_scan_lifecycle_without_enrollment(self):
         self.s.update(boundPR=None, prState="none", pullRequest=None)
         self.now = naming.timestamp(self.s["lastTurnAt"]) + timedelta(days=7)

@@ -1,4 +1,4 @@
-# ![Housekeeper](assets/housekeeper.svg)
+# ![Codex Housekeeper — 程序员被对话淹没，一只猫正把旧对话扫进归档箱](assets/housekeeper.png)
 
 <p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
@@ -17,7 +17,21 @@ codex plugin add housekeeper@codex-housekeeper
 
 ## 快速上手
 
-在 Codex 桌面端新建对话，选择 `$tidy-chats`，发送一次下面的请求即可。
+**先看看哪些对话会被归档。** 在 Codex 桌面端新建对话，选择 `$tidy-chats`，发送下面的请求。
+
+> 预览清理结果，只告诉我数量和跳过的原因。不要归档、改名或创建定时任务。
+
+下面是一组虚构对话的预览结果。
+
+```text
+检查了 12 条对话 · 5 条符合归档条件 · 跳过 7 条
+3 条已置顶 · 2 条未读 · 2 条正在运行
+未做任何更改。
+```
+
+预览会检查可用主机，可能需要查看最近的对话活动和 PR 状态。预览不会把内容发给 DeepSeek。[了解检查范围（英文）](docs/guide.md#preview-cleanup)
+
+**想开启每日自动归档时**，再单独选择 `$tidy-chats` 并发送下面的请求。
 
 > 开启自动归档。每天按当地时间上午 9 点检查我的所有 Codex 对话，沿用现有归档规则，不改标题。
 
@@ -61,6 +75,8 @@ python -m unittest discover -s tests -v
 [执行流程（英文）](docs/guide.md#planner-and-verification) · [命名实验（英文）](experiments/naming/full-five/OWNER.md)
 
 ## 参与贡献
+
+[贡献指南（英文）](CONTRIBUTING.md) · [私下报告安全问题（英文）](SECURITY.md)
 
 [提交问题](https://github.com/kmiao03/codex-housekeeper/issues)时，请用虚构示例说明预期结果和实际结果。修改代码时，请补充或更新测试和文档，并在发起 PR 前运行全部测试。请勿在问题描述或提交记录中包含个人对话记录或密钥。
 

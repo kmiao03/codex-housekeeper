@@ -1,4 +1,4 @@
-# ![Housekeeper](assets/housekeeper.svg)
+# ![Codex Housekeeper — a cat sweeps old chats into an archive as a programmer struggles under the pile](assets/housekeeper.png)
 
 <p align="center"><strong>English</strong> · <a href="README_ZH.md">简体中文</a></p>
 
@@ -17,7 +17,21 @@ codex plugin add housekeeper@codex-housekeeper
 
 ## Quick start
 
-Open a new Codex desktop chat, select `$tidy-chats` and send this once.
+**Try a read-only preview first.** In a new Codex desktop chat, select `$tidy-chats` and send this request.
+
+> Preview cleanup. Show counts and reasons only. Don't archive, rename or schedule anything.
+
+Here’s an example using synthetic chats.
+
+```text
+12 chats checked · 5 eligible · 7 skipped
+3 pinned · 2 unread · 2 busy
+No changes made.
+```
+
+A preview checks available hosts and may read recent activity and PR status. It never sends text to DeepSeek. [What the scan checks](docs/guide.md#preview-cleanup)
+
+**To turn on daily cleanup**, send a separate request with `$tidy-chats`.
 
 > Enable daily auto-archive for all my Codex chats at 9 am local time. Keep current rules and leave titles alone.
 
@@ -61,6 +75,8 @@ To test local changes in a fresh Codex profile, use `codex plugin marketplace ad
 [How the planner works](docs/guide.md#planner-and-verification) · [Naming experiment](experiments/naming/full-five/OWNER.md)
 
 ## Contributing
+
+[Contribution guide](CONTRIBUTING.md) · [Report a security issue privately](SECURITY.md)
 
 [Report an issue](https://github.com/kmiao03/codex-housekeeper/issues) with a synthetic example, expected result and actual result. For code changes, add or update tests and documentation. Run the suite before opening a pull request. Keep personal chat exports and keys out of reports and commits.
 

@@ -10,6 +10,7 @@ import re
 import secrets
 import sys
 import tempfile
+from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -174,7 +175,7 @@ def title_fingerprint(s, scan_host):
     return digest(title)
 
 
-def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=None):
+def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=None, *, preview=False):
     """Enrolled and archive-only targets share the same guards and check lifecycle."""
     if record is None:
         return skip("not enrolled")
@@ -230,6 +231,9 @@ def decide(s, record, cfg, now, allow_deepseek=False, recheck=False, scan_host=N
         reason = naming_blocker(s, record, cfg["naming"], now)
     if reason:
         return skip(reason)
+    if preview:
+        # An observation cannot be submitted to the desktop as a proposal.
+        return {"action": "preview", "eligible": True}
     merged_at = None
     if operation == "archive" and record["pr"]:
         merged_at = timestamp(s["pullRequest"]["mergedAt"]).isoformat()
@@ -315,27 +319,32 @@ def store_record(file, record):
 def execute(command, s, cfg, now, allow=False, *, scan=False):
     tid = s.get("threadId")
     scan_host = None
+    preview_scan = scan and command == "preview"
     if scan:
-        if allow or command not in ("plan", "check", "confirm") or s.get("operation") != "archive":
-            raise ValueError("Scans only support archive plan, check and confirm")
+        if allow or command not in ("preview", "plan", "check", "confirm") or s.get("operation") != "archive":
+            raise ValueError("Scans only support archive preview, plan, check and confirm")
         scan_host = s.get("hostId")
         if not clean(scan_host) or scan_host != clean(scan_host) or scan_host != s.get("boundHostId"):
             return skip("unconfirmed host")
-    if command == "preview" and "boundThreadId" not in s:
+    if not scan and command == "preview" and "boundThreadId" not in s:
         return suggest(naming_inputs(s, None), cfg["naming"], clean(s.get("anchor")), allow, preview=True)
     if not clean(tid) or tid != clean(tid) or tid != s.get("boundThreadId"):
         return skip("unconfirmed chat")
     folder = home() / "managed"
     file = folder / (digest(tid) + ".json")
-    if command == "preview":
+    if command == "preview" and not scan:
         record = parse_json(file.read_text(encoding="utf-8")) if file.exists() else None
         inputs = naming_inputs(s, record)
         return suggest(inputs, cfg["naming"], clean(inputs.get("anchor")), allow, preview=True)
-    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # Preview reads atomically replaced files without creating a directory or lock.
+    # Results are advisory. A later cleanup must plan and check again under lock.
+    if not preview_scan:
+        folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     # Serialize updates to one chat, including the optional API call.
     # Never unlink the lock file. All processes must open the same inode.
-    with file.with_suffix(".lock").open("a+b") as lock:
-        if not take_lock(lock):
+    lock_context = nullcontext() if preview_scan else file.with_suffix(".lock").open("a+b")
+    with lock_context as lock:
+        if not preview_scan and not take_lock(lock):
             return skip("record locked")
         record = parse_json(file.read_text(encoding="utf-8")) if file.exists() else None
         if scan and file.exists() and (not isinstance(record, dict) or not record.get("titleHash")):
@@ -347,18 +356,21 @@ def execute(command, s, cfg, now, allow=False, *, scan=False):
             staged = parse_json(transient.read_text(encoding="utf-8"))
             pending = staged["pending"]
             if now - timestamp(pending["created"]) > PROPOSAL_TTL and not confirming(pending, now):
-                transient.unlink()
+                if not preview_scan:
+                    transient.unlink()
             elif not scan or record is not None or pending["scanHost"] != scan_host:
                 return skip("archive scan in progress")
             else:
                 record = staged
                 file = transient
         if scan and record is None:
-            if command != "plan":
+            if command not in ("preview", "plan"):
                 return skip("no matching unexpired proposal")
             file = transient
             # A null hash is valid only in a transient, host-bound archive scan.
             record = {"titleHash": title_fingerprint(s, scan_host), "pr": pr_id(s.get("boundPR"))}
+        if preview_scan:
+            return decide(s, record, cfg, now, scan_host=scan_host, preview=True)
         before = json.dumps(record)
         if command == "forget":
             file.unlink(missing_ok=True)
@@ -387,10 +399,10 @@ def main():
                         choices=["init", "status", "preview", "enroll", "plan", "check", "confirm", "forget"])
     parser.add_argument("--allow-deepseek", action="store_true", help="permit one request using the configured redaction")
     parser.add_argument("--demo", action="store_true", help="format the bundled offline example")
-    parser.add_argument("--scan", action="store_true", help="archive-only cleanup without enrollment")
+    parser.add_argument("--scan", action="store_true", help="archive only, without enrollment. Use preview --scan for a read-only assessment")
     args = parser.parse_args()
-    if args.scan and (args.command not in ("plan", "check", "confirm") or args.allow_deepseek or args.demo):
-        parser.error("--scan is only for offline archive plan, check and confirm")
+    if args.scan and (args.command not in ("preview", "plan", "check", "confirm") or args.allow_deepseek or args.demo):
+        parser.error("--scan is only for offline archive preview, plan, check and confirm")
     if args.demo:
         if args.command != "preview" or args.allow_deepseek:
             parser.error("--demo works only for offline previews")
