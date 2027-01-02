@@ -47,7 +47,7 @@ Search works on chats archived before installation. It matches titles only, leav
 
 Select `$tidy-chats` and ask for the offline demo to try naming without a key. Compare **Parser — Handle escaped quotes** with **Parser · CSV · Quotes**.
 
-[Set up naming, configure a watch, or change defaults](docs/guide.md)
+For naming, scheduled checks and defaults, see [docs/guide.md](docs/guide.md).
 
 ## FAQ
 
@@ -72,14 +72,14 @@ python -m unittest discover -s tests -v
 
 To test local changes in a fresh Codex profile, use `codex plugin marketplace add .` as the first installation command. Then run the second command as written.
 
-[How the planner works](docs/guide.md#planner-and-verification) · [Naming experiment](experiments/naming/full-five/OWNER.md)
+[How the planner works](docs/guide.md#planner-and-verification) · Naming experiment ([OWNER.md](experiments/naming/full-five/OWNER.md))
 
 ## Contributing
 
-[Contribution guide](CONTRIBUTING.md) · [Report a security issue privately](SECURITY.md)
+[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) (private reporting)
 
 [Report an issue](https://github.com/kmiao03/codex-housekeeper/issues) with a synthetic example, expected result and actual result. For code changes, add or update tests and documentation. Run the suite before opening a pull request. Keep personal chat exports and keys out of reports and commits.
 
 ## License
 
-Housekeeper is licensed under the [MIT License](LICENSE).
+MIT · [LICENSE](LICENSE)

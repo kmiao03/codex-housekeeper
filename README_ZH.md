@@ -29,7 +29,7 @@ codex plugin add housekeeper@codex-housekeeper
 未做任何更改。
 ```
 
-预览会检查可用主机，可能需要查看最近的对话活动和 PR 状态。预览不会把内容发给 DeepSeek。[了解检查范围（英文）](docs/guide.md#preview-cleanup)
+预览会检查可用主机，可能需要查看最近的对话活动和 PR 状态。预览不会把内容发给 DeepSeek。[了解检查范围](docs/guide.md#preview-cleanup)
 
 **想开启每日自动归档时**，再单独选择 `$tidy-chats` 并发送下面的请求。
 
@@ -47,19 +47,19 @@ codex plugin add housekeeper@codex-housekeeper
 
 选择 `$tidy-chats`，让它运行离线演示，无需密钥就能比较两种命名方式。比如 **Parser — Handle escaped quotes** 突出具体任务，**Parser · CSV · Quotes** 只列出关键词。
 
-[设置标题生成、定时检查和默认选项（英文）](docs/guide.md)
+标题生成、定时检查和默认选项的设置方法见 [docs/guide.md](docs/guide.md)。
 
 ## 常见问题
 
 **为什么 `/search` 没有提示？** 输入 `$`，在技能列表中选择 **Search**（注册名为 `housekeeper:search`）。插件不会改变 Ctrl+K 的搜索结果。如果找不到技能，请重启 Codex 并新建对话。
 
-**哪些内容会发给 DeepSeek？** 使用 DeepSeek 预览或修改标题时，需要设置环境变量 `DEEPSEEK_API_KEY`，调用可能产生费用。默认会发送首条提问、最近最多五轮问答、当前标题、可选的项目关键词和命名模式。定时任务获授权后可以再次发送这些内容，无需逐次确认。默认脱敏会保留邮箱、路径和普通网址，也可能漏掉敏感信息。[隐私设置（英文）](docs/guide.md#data-and-cost)
+**哪些内容会发给 DeepSeek？** 使用 DeepSeek 预览或修改标题时，需要设置环境变量 `DEEPSEEK_API_KEY`，调用可能产生费用。默认会发送首条提问、最近最多五轮问答、当前标题、可选的项目关键词和命名模式。定时任务获授权后可以再次发送这些内容，无需逐次确认。默认脱敏会保留邮箱、路径和普通网址，也可能漏掉敏感信息。[隐私设置](docs/guide.md#data-and-cost)
 
 **会覆盖我手动起的标题吗？** 自动归档不会改标题。开启自动命名前，Housekeeper 会请你确认这段对话的当前标题由系统自动生成。之后如果检测到你手动改了标题，插件会暂停管理这段对话。
 
 **没有标题的对话能归档吗？** 可以。清理时，插件通过主机 ID 和对话 ID 确认归档对象。已登记管理的对话仍需核对标题，以保护手动修改。没有标题的对话无法通过 `$search` 按关键词找到。
 
-**什么时候归档？** 默认在满足条件后的下一次检查时归档。没有关联拉取请求（PR）的对话需连续 7 天没有新消息。有关联 PR 的对话需确认合并已满 24 小时，且合并后没有继续工作。正在运行或绑定了定时任务的对话都会保留。默认也会保留置顶和未读对话。你可以让 `$tidy-chats` 只关闭未读保护，继续保留置顶对话。默认的 **balanced** 模式会跳过已知会影响托管工作树或子代理对话的任务。如果 Codex 未提供这两项信息，仍可继续归档。Codex 可能在保存快照后删除托管工作树，并一并归档子代理对话。设置 `{"archive":{"dependency_policy":"strict"}}` 可要求两项都确认安全，设为 `"off"` 则跳过这两项检查。[完整归档规则（英文）](docs/guide.md#configuration)
+**什么时候归档？** 默认在满足条件后的下一次检查时归档。没有关联拉取请求（PR）的对话需连续 7 天没有新消息。有关联 PR 的对话需确认合并已满 24 小时，且合并后没有继续工作。正在运行或绑定了定时任务的对话都会保留。默认也会保留置顶和未读对话。你可以让 `$tidy-chats` 只关闭未读保护，继续保留置顶对话。默认的 **balanced** 模式会跳过已知会影响托管工作树或子代理对话的任务。如果 Codex 未提供这两项信息，仍可继续归档。Codex 可能在保存快照后删除托管工作树，并一并归档子代理对话。设置 `{"archive":{"dependency_policy":"strict"}}` 可要求两项都确认安全，设为 `"off"` 则跳过这两项检查。[完整归档规则](docs/guide.md#configuration)
 
 ## 本地开发
 
@@ -72,14 +72,14 @@ python -m unittest discover -s tests -v
 
 想在独立的 Codex 配置中测试本地修改，可在仓库根目录用 `codex plugin marketplace add .` 替换第一条安装命令，第二条命令保持不变。
 
-[执行流程（英文）](docs/guide.md#planner-and-verification) · [命名实验（英文）](experiments/naming/full-five/OWNER.md)
+[执行流程](docs/guide.md#planner-and-verification) · 命名实验（[OWNER.md](experiments/naming/full-five/OWNER.md)）
 
 ## 参与贡献
 
-[贡献指南（英文）](CONTRIBUTING.md) · [私下报告安全问题（英文）](SECURITY.md)
+[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)（私下报告安全问题）
 
 [提交问题](https://github.com/kmiao03/codex-housekeeper/issues)时，请用虚构示例说明预期结果和实际结果。修改代码时，请补充或更新测试和文档，并在发起 PR 前运行全部测试。请勿在问题描述或提交记录中包含个人对话记录或密钥。
 
 ## 许可证
 
-Housekeeper 采用 [MIT 许可证](LICENSE)。
+MIT · [LICENSE](LICENSE)
